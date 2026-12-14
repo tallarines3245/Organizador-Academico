@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+
+    <h1>MATERIAS</h1>
+    <p>Aquí se mostrarán todas las materias.</p>
+    <div class="contenedor-formulario">
+        <h2 class="titulo-formulario">
+            <span>Agregar Nueva Materia</span>
+        </h2>
+        <form action="/agregar_materia" method="post" class="formulario">
+            <input type="text" name="nombre" required minlength="4" placeholder="Nombre de la materia (ej. Matemáticas)" class="campo-input">
+            <select name="color" id="colores" class="campo-input">
+                <option value="" disabled selected>¿Cuál es su Importancia? (Color)</option>
+                <option value="#ff0000">Rojo (Alta)</option>
+                <option value="#00ff00">Verde (Baja)</option>
+                <option value="#FFFF00">Amarillo (Media)</option>
+            </select>
+            <input type="number" min="1" max="20" name="total_actividades" placeholder="¿Cuántas actividades tiene?" class="campo-input">   
+            <button type="submit" class="boton-primario">Agregar Materia</button>
+        </form>
+    </div>  
+        <hr>
+        <h1>Mis materias</h1>
+        {% if materias %}
+            <ul class="item">
+                {% for materia in materias %}
+                    <li class="materia-item">  
+                        <div class="info-materias">   
+                            <strong class="algo">{{ materia["nombre"] }}</strong> 
+                            <span class="actividades"> Actividades: {{ materia["total_actividades"] }}</span>
+                            
+                            <span class="importancia">
+                                <span class="cuadro-color" style="background-color: {{ materia.color }};"></span>
+                                Importancia: 
+                                {% if materia["color"] == "#ff0000" %} Alta
+                                {% elif materia["color"] == "#FFFF00" %} Media
+                                {% elif materia["color"] == "#00ff00" %} Baja
+                                {% endif %}             
+                            </span>
+                        </div>   
+                        <div class="acciones-materia"> 
+                            <a href="/eliminar_materia/{{ materia['id'] }}" class="boton-eliminar">Eliminar Materia</a>  
+                            <a href="/materia/{{ materia['id'] }}" class="boton-ver">Ver Actividades</a>
+                            <a href="/materia/{{ materia['id'] }}/agregar_actividad" class="boton-agregar">Agregar Actividad</a>    
+                        </div>    
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="mensaje-vacio">“Todavía no has agregado ninguna materia”</p>
+        {% endif %}
+{% endblock %}

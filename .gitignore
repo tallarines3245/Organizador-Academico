@@ -1,0 +1,30 @@
+# Entorno virtual
+venv/
+env/
+.venv/
+
+# Base de datos
+*.db
+*.sqlite3
+database.db
+
+# Archivos de Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db
+
+# Variables de entorno (por si en el futuro usas)
+.env
+.env.local
+
+# Archivos de Visual Studio Code
+.vscode/
+
+# Archivos temporales
+*.log
+*.tmp

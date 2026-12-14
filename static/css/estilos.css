@@ -1,0 +1,775 @@
+body{
+    text-align: center;
+    font-family: Arial, Helvetica, sans-serif;
+    background-color:white;
+    color: #1a1a1a;
+    margin: 0;
+    padding: 20px;
+    font-size: 20px;
+}
+h1{
+    color: rgb(5, 5, 31);
+    margin-bottom: 12px;
+    text-align: center;
+}
+p{
+    font-size: 16px;
+    color: rgb(24, 23, 23);
+    text-align: center;
+    margin-top: 16px;
+}
+header{
+    background-color: rgba(14, 14, 49, 0.979);
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+}
+nav li{
+    list-style: none;
+    padding: 15px;
+}
+nav a{
+    color: white;
+    padding: 10px;
+}
+nav ul{
+    display: flex;
+    padding: 10px;
+}
+nav a:hover{
+    color:  rgb(71, 96, 240);
+}
+.primer_h1{
+    color: white;
+}
+.cuadro-color {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-right: 10px;
+    vertical-align: middle;
+    border: 1px solid #ccc;
+    justify-content: end;
+}
+.item{
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.materia-item{
+    display: flex;
+    padding: 16px;
+    align-items: center;
+    border-radius: 8px;
+    box-shadow: 5px 5px 5px rgb(81, 80, 83);
+    transition: box-shadow 0.5s ease; 
+    gap: 8px;
+    max-width: 400px;
+}
+.materia-item:hover{
+    box-shadow: -5px -5px 5px rgb(206, 205, 207);
+}
+.info-materias{
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    text-align: left;
+}
+li{
+    line-height: 1.4;
+}
+.algo{
+    font-size: 30px;
+}
+.actividades{
+    font-size: 20px;
+}
+.importancia{
+    font-size: 20px;
+}
+.acciones-materia {
+    display: flex;
+    flex-direction: column;
+    gap: 8px; 
+    margin-left: auto; 
+    margin-right: 10px; 
+}
+.boton-ver, .boton-eliminar, .boton-agregar {
+    text-decoration: none;
+    color: white;
+    padding: 8px 12px; 
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center; 
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2); 
+    transition: background-color 0.2s; 
+}
+.boton-ver {
+    background-color: #8A2BE2; 
+}
+.boton-eliminar {
+    background-color: #ff3333;
+}
+.boton-agregar{
+    background-color: #007aff;
+}
+.boton-ver:hover {
+    background-color: #7a25c9; 
+}
+.boton-eliminar:hover {
+    background-color: #cc0000; 
+}
+.boton-agregar:hover{
+    background-color: #015bbb;
+}
+.lista-actividades{
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+}
+.actividad-item {
+    background-color: rgba(255, 255, 255, 0.719);
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 16px 16px 8px rgba(0,0,0,0.1); 
+    margin-bottom: 40px; 
+    display: flex;
+    flex-direction: column; 
+    gap: 15px; 
+    width: 350px    ;
+    margin-left: 450px;
+    border: 1px solid black;
+}
+.cabecera-actividad {
+    border-bottom: 1px solid #000000; 
+    padding-bottom: 10px;
+    font-size: 35px;
+    color: #333;
+}
+.detalles-actividad {
+    display: flex;
+    flex-wrap: wrap; 
+    gap: 10px 20px; 
+    flex-direction: column;
+}
+.detalle {
+    background-color: #f0f4f8;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 20px;
+    color: #555;
+    font-weight: 500;
+    text-align: left;
+}
+.acciones-actividad {
+    margin-top: 10px;
+}
+.acciones-actividad form {
+    display: flex;
+    flex-direction: line;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap; 
+}
+.acciones-actividad label {
+    font-size: 20px;
+    color: #666;
+    font-weight: bold;
+}
+.acciones-actividad select,
+.acciones-actividad button {
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+.acciones-actividad button[type="submit"] {
+    background-color: #28a745;
+    color: white;
+    border: none;
+}
+.acciones-actividad button[type="submit"]:hover {
+    background-color: #218838;
+}
+.contenedor-formulario {
+    max-width: 450px;
+    margin: 40px auto; 
+    padding: 40px; 
+    background-color: #ffffff; 
+    border-radius: 10px;
+    box-shadow: 16px 16px 16px rgba(0, 0, 0, 0.466); 
+    box-sizing: border-box;
+    border: 1px solid #000000;
+}
+.titulo-formulario {
+    text-align: left;
+    font-size: 24px;
+    color: #333333; 
+    margin-top: 0;
+    margin-bottom: 30px; 
+}
+.titulo-formulario span {
+    padding-bottom: 5px; 
+    border-bottom: 3px solid black;
+}
+.formulario {
+    display: flex;
+    flex-direction: column;
+    gap: 20px; 
+}
+.campo-input {
+    width: 100%;
+    padding: 14px 15px;
+    border: 1px solid #e0e0e0; 
+    border-radius: 6px;
+    font-size: 15px;
+    background-color: #fafafa; 
+    color: #333;
+    box-sizing: border-box;
+    outline: none; 
+    transition: border-color 0.3s;
+}
+.campo-input:focus {
+    border-color: #4a5cff; 
+    background-color: #ffffff; 
+}
+.campo-input::placeholder {
+    color: #999999;
+}
+.boton-primario {
+    width: 100%;
+    padding: 15px;
+    margin-top: 10px;
+    background-color: #28a745; 
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+.boton-primario:hover {
+    background-color: #218838;
+}
+.contenedor-cancelar {
+    text-align: center;
+    margin-top: 10px;
+}
+.boton-cancelar {
+    color: #777777;
+    text-decoration: none; 
+    font-size: 14px;
+    transition: color 0.3s;
+}
+.boton-cancelar:hover {
+    color: #9b0000;
+    text-decoration: underline;
+}
+.contenedor-volver {
+    text-align: left;
+    margin-bottom: 20px; 
+    max-width: 800px; 
+    margin-left: 0px;
+    margin-right: auto;
+}
+.boton-volver {
+    display: inline-block;
+    padding: 8px 16px;
+    background-color: #988bd6; 
+    color: #ece3e3;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+.boton-volver:hover {
+    background-color: #e0e0e0; 
+    color: #1a1a5e;
+    transform: translateX(-3px); 
+}
+.contenedor-info{
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 10px;
+}
+.titulo-principal{
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 60px
+}
+.seccion-texto{
+    background-color: rgb(252, 250, 248);
+    padding: 30px;
+    border-radius: 30px;
+    box-shadow: 16px 16px 16px rgb(83, 83, 83);
+    margin-bottom: 30px;
+    text-align: left;
+}
+.lista-caracteristicas{
+    padding-left: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+.icono-check{
+    color: darkgreen; 
+    margin-left: 10px;
+}
+.parrafo-seccion-texto{
+    margin-top: 10px;
+    text-align: left;
+}
+.contenedor-estadisticas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 20px; 
+    max-width: 800px; 
+    margin: 0 auto 40px auto; 
+    padding: 0 20px;
+}
+.tarjeta-estadistica {
+    background-color: #ffffff;
+    padding: 20px 15px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border-top: 5px solid transparent; 
+}
+.tarjeta-estadistica:hover {
+    transform: translateY(-5px); 
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+}
+.tarjeta-estadistica h3 {
+    margin: 0 0 10px 0;
+    font-size: 14px;
+    text-transform: uppercase;
+    color: #777777;
+    letter-spacing: 0.5px;
+}
+.tarjeta-estadistica p {
+    margin: 0;
+    font-size: 32px;
+    font-weight: bold;
+    color: #333333;
+}
+.tarjeta-estadistica.pendiente {
+    border-top-color: #ff4d4d;
+}
+.tarjeta-estadistica.pendiente p {
+    color: #ff4d4d;
+}
+.tarjeta-estadistica.proceso {
+    border-top-color: #ffc107;
+}
+.tarjeta-estadistica.proceso p {
+    color: #ffc107;
+}
+.tarjeta-estadistica.hecha {
+    border-top-color: #28a745;
+}
+.tarjeta-estadistica.hecha p {
+    color: #28a745;
+}
+.tarjeta-estadistica.total {
+    border-top-color: #1a1a5e;
+}
+.tarjeta-estadistica.total p {
+    color: #1a1a5e;
+}
+.tarjeta-estadistica.progreso {
+    border-top-color: #8A2BE2;
+}
+.tarjeta-estadistica.progreso p {
+    color: #8A2BE2;
+}
+.prioritarias {
+    max-width: 300px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+.prioritarias h2 {
+    color: #1a1a5e; 
+    font-size: 40px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #eee; 
+    padding-bottom: 10px;
+}
+.lista-prioritarias {
+    display: flex;
+    flex-direction: column;
+    gap: 15px; 
+}
+.tarjeta-prioritaria {
+    background-color: #ffffff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05); 
+    border-left: 6px solid #ff4d4d; 
+    display: flex;
+    flex-direction: column;
+    gap: 10px; 
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.tarjeta-prioritaria:hover {
+    transform: translateX(5px);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+}
+.tarjeta-prioritaria strong {
+    font-size: 20px;
+    color: #333333;
+}
+.tarjeta-prioritaria span {
+    font-size: 20px;
+    color: #666666;
+    background-color: #f4f7f6; 
+    padding: 6px 12px;
+    border-radius: 4px;
+    display: inline-block;
+    width: fit-content; 
+}
+.prioritarias p {
+    text-align: center;
+    color: #28a745; 
+    font-weight: bold;
+    background-color: #e8f5e9; 
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px dashed #28a745;
+}
+.contenedor-horario{
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 16px 16px 16px rgb(95, 94, 94);
+    max-width: 750px;
+    margin: 40px auto;
+    overflow: hidden;
+}
+.tabla-horario{
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+.tabla-horario th{
+    padding: 16px;
+    border-bottom: 2px solid #eaeaea;
+    font-weight: bold;
+}
+.tabla-horario td{
+    padding: 12px 16px;
+    border-bottom: 1px solid #eaeaea;
+}
+.tabla-horario tbody tr:nth-child(odd) {
+    background-color: #b6b6b6;
+}
+.tabla-horario input{
+    width: 100%;
+    border: 2px solid rgb(85, 85, 85);
+    border-radius: 8px;
+    padding: 8px 12px;
+    background-color: #ffffff;
+    box-sizing: border-box;
+    background: transparent;
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+}
+.contenedor-planificador {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px; 
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+.tarjeta-dia {
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    border: 1px solid#000000;
+    border-top: 5px solid #1a1a5e;
+    display: flex;
+    flex-direction: column;
+}
+.tarjeta-dia h3 {
+    margin: 0 0 5px 0;
+    color: #1a1a5e;
+    font-size: 20px;
+}
+.tarea-item {
+    background-color: #fafafa;
+    border: 1px solid #eaeaea;
+    padding: 12px;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border-left: 4px solid #8A2BE2; 
+}
+.tarea-item strong {
+    color: #333;
+    font-size: 15px;
+}
+.tarea-item span {
+    font-size: 13px;
+    color: #555;
+}
+.materia-tag {
+    color: #1a1a5e !important;
+    font-weight: bold;
+}
+.prioridad-tag {
+    background-color: #ffeeba;
+    color: #856404 !important;
+    padding: 2px 6px;
+    border-radius: 4px;
+    display: inline-block;
+    width: fit-content;
+}
+.mensaje-libre {
+    color: #666666;
+    font-style: italic;
+    text-align: center;
+    margin-top: 20px;
+    padding: 20px;
+    background-color: #e2e1e1;
+    border-radius: 8px;
+}
+.boton-completar {
+    width: 100%;
+    padding: 10px;
+    margin-top: 15px;
+    background-color: #28a745; 
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.1s ease;
+}
+.boton-completar:hover {
+    background-color: #218838; 
+}
+.boton-completar:active {
+    transform: scale(0.98); 
+}
+.preguntas-tag, .tiempo-tag, .estado-tag, .prioridad-tag { 
+    display: inline-block;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: bold;
+    margin: 5px 0; 
+}
+.preguntas-tag {
+    background-color: #e0e7ff;
+    color: #1a1a5e;
+}
+.tiempo-tag {
+    background-color: #f3f4f6;
+    color: #4b5563;
+}
+.estado-tag {
+    background-color: #fef3c7;
+    color: #92400e;
+    text-transform: capitalize;
+}
+.prioridad-tag {
+    background-color: #fff3cd;
+    color: #856404;
+    text-transform: capitalize;
+}
+.contenedor-horario_clases{
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 16px 16px 16px rgb(95, 94, 94);
+    max-width: 1000px;
+    margin: 40px auto;
+    overflow: hidden;
+}
+.tabla-horario_clases{
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+.tabla-horario_clases th{
+    padding: 16px;
+    border-bottom: 2px solid #eaeaea;
+    font-weight: bold;
+}
+.tabla-horario_clases td{
+    padding: 12px 8px;
+    border-bottom: 1px solid #eaeaea;
+}
+.tabla-horario_clases tbody tr:nth-child(odd) {
+    background-color: #b6b6b6;
+}
+.tabla-horario_clases input{
+    width: 100%;
+    border: 2px solid rgb(85, 85, 85);
+    border-radius: 8px;
+    padding: 9px 4px;
+    background-color: #ffffff;
+    box-sizing: border-box;
+    background: transparent;
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+}
+/* =========================================
+   1. CONTENEDOR PRINCIPAL Y NAVEGACIÓN
+   ========================================= */
+.contenedor-semana {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.navegacion-semana {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: white;
+    padding: 15px 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    margin-bottom: 25px;
+}
+
+.navegacion-semana h2 {
+    margin: 0;
+    color: #1a1a5e;
+    font-size: 22px;
+}
+
+.boton-navegacion {
+    text-decoration: none;
+    background-color: #e0e7ff;
+    color: #1a1a5e;
+    padding: 10px 15px;
+    border-radius: 8px;
+    font-weight: bold;
+    transition: background-color 0.3s;
+}
+
+.boton-navegacion:hover {
+    background-color: #c7d2fe;
+}
+
+/* =========================================
+   2. LA TARJETA DE CADA MATERIA
+   ========================================= */
+.lista-semana {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.tarjeta-materia-semana {
+    background-color: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-left: 5px solid #8A2BE2; /* Detalle morado */
+    transition: transform 0.2s;
+}
+
+.tarjeta-materia-semana:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+}
+
+.info-materia {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.nombre-materia {
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+}
+
+.texto-actividades {
+    font-size: 14px;
+    color: #666;
+    background-color: #f3f4f6;
+    padding: 5px 10px;
+    border-radius: 6px;
+    display: inline-block;
+}
+
+/* =========================================
+   3. FORMULARIO Y BOTONES DE ACCIÓN
+   ========================================= */
+.form-semana {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.input-semana {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 14px;
+    width: 150px;
+    outline: none;
+}
+
+.input-semana:focus {
+    border-color: #1a1a5e;
+}
+
+.boton-guardar-semana {
+    background-color: #28a745;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.boton-guardar-semana:hover {
+    background-color: #218838;
+}
+
+.boton-ver-actividades {
+    text-decoration: none;
+    background-color: #1a1a5e;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    transition: background-color 0.3s;
+}
+
+.boton-ver-actividades:hover {
+    background-color: #0d0d3a;
+}

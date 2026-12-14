@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <title>Organizador Académico</title>
+        <meta charset='utf-8'>
+        <meta name='viewport' content='width=device-width, initial-scale=1'>
+        <link rel="stylesheet" href="/static/css/estilos.css">
+    </head>
+    <body>   
+        <header>
+            <h1 class="primer_h1">Organizador Académico</h1>
+            <nav>   
+                <ul>
+                    <li><a href="/">Inicio</a></li>
+                    <li><a href="/materias">Materias</a> </li> 
+                    <li><a href="/semana">Semana</a> </li> 
+                    <li><a href="/planificador">Planificador</a> </li> 
+                    <li><a href="/horario">Mi horario</a> </li> 
+                </ul>
+            </nav>        
+        </header>
+        <main>    
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="mensajes-flash">
+                        {% for category, message in messages %}
+                            <div class="alerta alerta-{{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+            
+            {% block contenido %} 
+            {% endblock %}
+        </main>
+    </body>
+</html>

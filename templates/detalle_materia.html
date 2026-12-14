@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+        <div class="contenedor-volver">
+            <a href="/materias" class="boton-volver">← Volver a mis materias</a>
+        </div>
+    {% if actividades %}
+        <ul class="lista-actividades">
+            {% for actividad in actividades %}
+                <li class="actividad-item">
+                    <div class="cabecera-actividad">
+                        <strong>{{ actividad["numero"] }}. {{ actividad["titulo"] }}</strong>
+                    </div>
+                    <div class="detalles-actividad">
+                        <span class="detalle">Estado: {{ actividad["estado"] }}</span>
+                        <span class="detalle">Prioridad: {{ actividad["prioridad"] }}</span>
+                        <span class="detalle">Preguntas: {{ actividad["preguntas"] }}</span>
+                        <span class="detalle">Tiempo Estimado: {{ actividad["tiempo_estimado"] }} horas</span>
+                        {% if actividad["tiempo_real"] %}
+                            <span class="detalle">Tiempo Real: {{ actividad["tiempo_real"] }} horas</span>
+                        {% endif %}
+                    </div>
+                    <div class="acciones-actividad">     
+                        <form action="/actividad/{{ actividad.id }}/cambiar_estado" method="post">
+                            <label>cambiar estado: </label>
+                            <select class="cabiar-estado" name="nuevo_estado">
+                                <option value="Hecha">Hecha</option>
+                                <option value="En proceso">En proceso</option>
+                                <option value="Pendiente">Pendiente</option>
+                            </select>
+                            <button type="submit" class="actualizar">Actualizar</button>  
+                        </form>   
+                        <a href="/actividad/{{ actividad['id'] }}/eliminar" class="boton-eliminar">Eliminar</a>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="mensaje-vacio">“Esta materia todavía no tiene actividades registradas.”</p>
+    {% endif %}
+
+{% endblock %}

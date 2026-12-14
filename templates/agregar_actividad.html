@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+    <div class="contenedor-formulario">
+        <h2 class="titulo-formulario">
+            <span>Agregar Nueva Actividad</span>
+        </h2>
+        <form action="/materia/{{ materia_id }}/agregar_actividad" method="post" class="formulario">
+            <input type="text" name="titulo" required minlength="4" placeholder="Título de la actividad" class="campo-input">
+            <input type="number" name="preguntas" min="1" placeholder="¿Cuantas preguntas tiene?" class="campo-input">
+            <select name="estado" required class="campo-input">
+                <option value="" disabled selected>Estado de la actividad</option>
+                <option value="Hecha">Hecha</option>
+                <option value="En proceso">En proceso</option>
+                <option value="Pendiente">Pendiente</option>
+            </select>
+            <select name="prioridad" required class="campo-input">
+                <option value="" disabled selected>Prioridad (Alta, Media, Baja)</option>
+                <option value="Alta">Alta</option>
+                <option value="Media">Media</option>
+                <option value="Baja">Baja</option>
+            </select>
+            <input type="number" name="tiempo_estimado" min="1" max="24" placeholder="Tiempo estimado (horas)" class="campo-input">
+            <input type="number" name="tiempo_real" min="1" max="24" placeholder="Tiempo real (horas) - Opcional" class="campo-input">
+            <button type="submit" class="boton-primario">Guardar Actividad</button>
+            <div class="contenedor-cancelar">
+                <a href="/materias" class="boton-cancelar">Cancelar y volver</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

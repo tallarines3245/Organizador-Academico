@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+    <div class="contenedor-info">
+        <h1 class="titulo-principal">Organizador Académico</h1>
+        <div class="seccion-texto">
+            <h2>¿Cuál es Nuestra Misión?</h2>
+            <p class="parrafo-seccion-texto">
+                Esta página está diseñada para ayudarte a organizar mejor tus guías de aprendizaje. <br>
+                Aquí puedes registrar tus materias, controlar el avance de cada actividad, priorizar lo más importante y aprovechar mejor tu tiempo libre.
+            </p>    
+        </div>
+
+        <div class="seccion-texto">
+            <h2>¿Qué Puedes Hacer?</h2>
+            <ul class="lista-caracteristicas">
+                <li> Registrar tus materias y el número de actividades de cada guía.<span class="icono-check">✓</span></li>
+                <li> Agregar y dar seguimiento a cada actividad (estado, prioridad y tiempo).<span class="icono-check">✓</span></li>
+                <li> Ver de forma clara qué tienes pendiente.<span class="icono-check">✓</span></li>
+                <li> Recibir sugerencias de cuándo hacer cada actividad según tu horario real.<span class="icono-check">✓</span></li>
+            </ul>
+        </div>
+    </div>
+    <h1>Resumen de tus Actividades</h1>
+    <div class="contenedor-estadisticas">
+        <div class="tarjeta-estadistica pendiente">
+            <h3 class="titulo-estadisticas">Pendientes</h3>
+            <p class="esatdistica-estadisticas">{{ pendientes }}</p>
+        </div>
+        
+        <div class="tarjeta-estadistica proceso">
+            <h3 class="titulo-estadisticas">En Proceso</h3>
+            <p class="esatdistica-estadisticas">{{ proceso }}</p>
+        </div>
+        
+        <div class="tarjeta-estadistica hecha">
+            <h3 class="titulo-estadisticas">Hechas</h3>
+            <p class="esatdistica-estadisticas">{{ hechas }}</p>
+        </div>
+        
+        <div class="tarjeta-estadistica total">
+            <h3 class="titulo-estadisticas">Total</h3>
+            <p class="esatdistica-estadisticas">{{ total }}</p>
+        </div>
+
+        <div class="tarjeta-estadistica progreso">
+            <h3 class="titulo-estadisticas">Progreso</h3>
+            <p class="esatdistica-estadisticas">{{ progreso }}%</p>
+        </div>
+    </div>
+    <section class="prioritarias">
+        <h2>Actividades prioritarias</h2>
+        {% if prioritarias %}
+            <div class="lista-prioritarias">
+                {% for act in prioritarias %}
+                    <div class="tarjeta-prioritaria">
+                        <strong>{{ act.numero }}. {{ act.titulo }} </strong><br>
+                        <span><strong>De: </strong>{{ act.nombre_materia }}</span> <br>
+                        <span><strong>Estado: </strong>{{ act.estado }}</span><br>
+                        <span><strong>Tiempo estimado: </strong>{{ act.tiempo_estimado }} h</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>No tienes actividades de prioridad alta pendientes. ¡Buen trabajo!</p>
+        {% endif %}
+    </section>
+{% endblock %}  

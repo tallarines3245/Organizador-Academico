@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+{% block contenido %}
+    <h1>Tu organizador de semana</h1>
+    <p>Aqui pordras organizar tu tiempo fuera del colegio. <br>
+        Registra tu hora de salida, tus compromisos y calcula tu tiempo libre real para saber cuándo puedes estudiar.</p>
+    <div class="contenedor-horario">
+        {% if modo == "edicion" %}
+            <form action="/horario/guardar" method="POST">     
+                <table class="tabla-horario">
+                    <thead>
+                        <tr>
+                            <th>Día</th>
+                            <th>Hora de salida</th>
+                            <th>Compromiso</th>
+                            <th>Tiempo libre</th>
+                            <th>Notas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Lunes</td>
+                            <td><input type="time" name="lunes_salida" value="{{ datos['Lunes']['hora_salida'] if datos and 'Lunes' in datos else '' }}"></td>
+                            <td><input type="text" name="lunes_compromiso" value="{{ datos['Lunes']['compromiso'] if datos and 'Lunes' in datos else '' }}"></td>
+                            <td><input type="text" name="lunes_tiempo_libre" value="{{ datos['Lunes']['tiempo_libre'] if datos and 'Lunes' in datos else '' }}"></td>
+                            <td><input type="text" name="lunes_notas" value="{{ datos['Lunes']['notas'] if datos and 'Lunes' in datos else '' }}"></td>
+                        </tr>    
+                        <tr>
+                            <td>Martes</td>
+                            <td><input type="time" name="martes_salida" value="{{ datos['Martes']['hora_salida'] if datos and 'Martes' in datos else '' }}"></td>
+                            <td><input type="text" name="martes_compromiso" value="{{ datos['Martes']['compromiso'] if datos and 'Martes' in datos else '' }}"></td>
+                            <td><input type="text" name="martes_tiempo_libre" value="{{ datos['Martes']['tiempo_libre'] if datos and 'Martes' in datos else '' }}"></td>
+                            <td><input type="text" name="martes_notas" value="{{ datos['Martes']['notas'] if datos and 'Martes' in datos else '' }}"></td>
+                        </tr>  
+                        <tr>
+                            <td>Miercoles</td>
+                            <td><input type="time" name="miercoles_salida" value="{{ datos['Miercoles']['hora_salida'] if datos and 'Miercoles' in datos else '' }}"></td>
+                            <td><input type="text" name="miercoles_compromiso" value="{{ datos['Miercoles']['compromiso'] if datos and 'Miercoles' in datos else '' }}"></td>
+                            <td><input type="text" name="miercoles_tiempo_libre" value="{{ datos['Miercoles']['tiempo_libre'] if datos and 'Miercoles' in datos else '' }}"></td>
+                            <td><input type="text" name="miercoles_notas" value="{{ datos['Miercoles']['notas'] if datos and 'Miercoles' in datos else '' }}"></td>
+                        </tr>
+                        <tr>
+                            <td>Jueves</td>
+                            <td><input type="time" name="jueves_salida" value="{{ datos['Jueves']['hora_salida'] if datos and 'Jueves' in datos else '' }}"></td>
+                            <td><input type="text" name="jueves_compromiso" value="{{ datos['Jueves']['compromiso'] if datos and 'Jueves' in datos else '' }}"></td>
+                            <td><input type="text" name="jueves_tiempo_libre" value="{{ datos['Jueves']['tiempo_libre'] if datos and 'Jueves' in datos else '' }}"></td>
+                            <td><input type="text" name="jueves_notas" value="{{ datos['Jueves']['notas'] if datos and 'Jueves' in datos else '' }}"></td>
+                        </tr>
+                        <tr>
+                            <td>Viernes</td>
+                            <td><input type="time" name="viernes_salida" value="{{ datos['Viernes']['hora_salida'] if datos and 'Viernes' in datos else '' }}"></td>
+                            <td><input type="text" name="viernes_compromiso" value="{{ datos['Viernes']['compromiso'] if datos and 'Viernes' in datos else '' }}"></td>
+                            <td><input type="text" name="viernes_tiempo_libre" value="{{ datos['Viernes']['tiempo_libre'] if datos and 'Viernes' in datos else '' }}"></td>
+                            <td><input type="text" name="viernes_notas" value="{{ datos['Viernes']['notas'] if datos and 'Viernes' in datos else '' }}"></td>
+                        </tr>
+                        <tr>
+                            <td>Sabado</td>
+                            <td><input type="time" name="sabado_salida" value="{{ datos['Sabado']['hora_salida'] if datos and 'Sabado' in datos else '' }}"></td>
+                            <td><input type="text" name="sabado_compromiso" value="{{ datos['Sabado']['compromiso'] if datos and 'Sabado' in datos else '' }}"></td>
+                            <td><input type="text" name="sabado_tiempo_libre" value="{{ datos['Sabado']['tiempo_libre'] if datos and 'Sabado' in datos else '' }}"></td>
+                            <td><input type="text" name="sabado_notas" value="{{ datos['Sabado']['notas'] if datos and 'Sabado' in datos else '' }}"></td>
+                        </tr>
+                        <tr>
+                            <td>Domingo</td>
+                            <td><input type="time" name="domingo_salida" value="{{ datos['Domingo']['hora_salida'] if datos and 'Domingo' in datos else '' }}"></td>
+                            <td><input type="text" name="domingo_compromiso" value="{{ datos['Domingo']['compromiso'] if datos and 'Domingo' in datos else '' }}"></td>
+                            <td><input type="text" name="domingo_tiempo_libre" value="{{ datos['Domingo']['tiempo_libre'] if datos and 'Domingo' in datos else '' }}"></td>
+                            <td><input type="text" name="domingo_notas" value="{{ datos['Domingo']['notas'] if datos and 'Domingo' in datos else '' }}"></td>
+                        </tr>    
+                    </tbody>
+                </table>
+                <button type="submit" class="boton-primario">Guardar Horario</button>
+            </form>            
+        {% else %}
+            <table class="tabla-horario">
+                <thead>
+                    <tr>
+                        <th>Día</th>
+                        <th>Hora de salida</th>
+                        <th>Compromiso</th>
+                        <th>Tiempo libre</th>
+                        <th>Notas</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Lunes</td>
+                        <td>{{ datos['Lunes']['hora_salida'] }}</td>
+                        <td>{{ datos['Lunes']['compromiso'] }}</td>
+                        <td>{{ datos['Lunes']['tiempo_libre'] }}</td>
+                        <td>{{ datos['Lunes']['notas'] }}</td>
+                    </tr>    
+                    <tr>
+                        <td>Martes</td>
+                        <td>{{ datos['Martes']['hora_salida'] }}</td>
+                        <td>{{ datos['Martes']['compromiso'] }}</td>
+                        <td>{{ datos['Martes']['tiempo_libre'] }}</td>
+                        <td>{{ datos['Martes']['notas'] }}</td>
+                    </tr>  
+                    <tr>
+                        <td>Miercoles</td>
+                        <td>{{ datos['Miercoles']['hora_salida'] }}</td>
+                        <td>{{ datos['Miercoles']['compromiso'] }}</td>
+                        <td>{{ datos['Miercoles']['tiempo_libre'] }}</td>
+                        <td>{{ datos['Miercoles']['notas'] }}</td>
+                    </tr>
+                    <tr>
+                        <td>Jueves</td>
+                        <td>{{ datos['Jueves']['hora_salida'] }}</td>
+                        <td>{{ datos['Jueves']['compromiso'] }}</td>
+                        <td>{{ datos['Jueves']['tiempo_libre'] }}</td>
+                        <td>{{ datos['Jueves']['notas'] }}</td>
+                    </tr>
+                    <tr>
+                        <td>Viernes</td>
+                        <td>{{ datos['Viernes']['hora_salida'] }}</td>
+                        <td>{{ datos['Viernes']['compromiso'] }}</td>
+                        <td>{{ datos['Viernes']['tiempo_libre'] }}</td>
+                        <td>{{ datos['Viernes']['notas'] }}</td>
+                    </tr>
+                    <tr>
+                        <td>Sabado</td>
+                        <td>{{ datos['Sabado']['hora_salida'] }}</td>
+                        <td>{{ datos['Sabado']['compromiso'] }}</td>
+                        <td>{{ datos['Sabado']['tiempo_libre'] }}</td>
+                        <td>{{ datos['Sabado']['notas'] }}</td>
+                    </tr>
+                    <tr>
+                        <td>Domingo</td>
+                        <td>{{ datos['Domingo']['hora_salida'] }}</td>
+                        <td>{{ datos['Domingo']['compromiso'] }}</td>
+                        <td>{{ datos['Domingo']['tiempo_libre'] }}</td>
+                        <td>{{ datos['Domingo']['notas'] }}</td>
+                    </tr>    
+                </tbody>
+            </table>
+            <div class="acciones-horario">
+                <a href="/horario?editar=1" class="boton-primario" style="text-decoration: none; display: inline-block; margin-bottom: 10px;">Actualizar un dato</a>
+                <form action="/horario/borrar" method="POST" onsubmit="return confirm('¿Estás seguro de que quieres borrar TODO el horario? Esta acción no se puede deshacer.');">
+                    <button type="submit" class="boton-eliminar">Borrar datos</button>
+                </form>
+            </div>
+        {% endif %}
+    </div>
+    <br>
+    <hr>
+    <h1>Tu horario de clases</h1>
+    <p>Aqui podras registrar tu horario de clases. <br>
+        Ten siempre el control total de tu semana escolar y llega siempre preparado a cada clase.
+    </p>
+    <div class="contenedor-horario_clases">
+        {% if modo_clases == "edicion" %}
+            <form action="/horario-clases/guardar" method="POST">
+                <table class="tabla-horario_clases">
+                    <thead>
+                        <tr>
+                            <th> </th>
+                            <th>1 <br> 6:00 - 6:55</th>
+                            <th>2 <br> 6:55 - 7:50</th>
+                            <th>3 <br> 7:50 - 8:45</th>
+                            <th>4 <br> 9:15 - 10:10</th>
+                            <th>5 <br> 10:10 - 11:05</th>
+                            <th>6 <br> 11:05 - 12:00</th>
+                            <th>7 <br> 12:00 - 1:00</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>LU</td>
+                            <td><input type="text" name="materia_Lunes_1" value="{{ datos_clases['Lunes'][1] if datos_clases and 'Lunes' in datos_clases and 1 in datos_clases['Lunes'] else '' }}"></td>
+                            <td><input type="text" name="materia_Lunes_2" value="{{ datos_clases['Lunes'][2] if datos_clases and 'Lunes' in datos_clases and 2 in datos_clases['Lunes'] else '' }}"></td>
+                            <td><input type="text" name="materia_Lunes_3" value="{{ datos_clases['Lunes'][3] if datos_clases and 'Lunes' in datos_clases and 3 in datos_clases['Lunes'] else '' }}"></td>
+                            <td><input type="text" name="materia_Lunes_4" value="{{ datos_clases['Lunes'][4] if datos_clases and 'Lunes' in datos_clases and 4 in datos_clases['Lunes'] else '' }}"></td>
+                            <td><input type="text" name="materia_Lunes_5" value="{{ datos_clases['Lunes'][5] if datos_clases and 'Lunes' in datos_clases and 5 in datos_clases['Lunes'] else '' }}"></td>
+                            <td><input type="text" name="materia_Lunes_6" value="{{ datos_clases['Lunes'][6] if datos_clases and 'Lunes' in datos_clases and 6 in datos_clases['Lunes'] else '' }}"></td>
+                            <td><input type="text" name="materia_Lunes_7" value="{{ datos_clases['Lunes'][7] if datos_clases and 'Lunes' in datos_clases and 7 in datos_clases['Lunes'] else '' }}"></td>
+                        </tr>
+                        <tr>
+                            <td>MA</td>
+                            <td><input type="text" name="materia_Martes_1" value="{{ datos_clases['Martes'][1] if datos_clases and 'Martes' in datos_clases and 1 in datos_clases['Martes'] else '' }}"></td>
+                            <td><input type="text" name="materia_Martes_2" value="{{ datos_clases['Martes'][2] if datos_clases and 'Martes' in datos_clases and 2 in datos_clases['Martes'] else '' }}"></td>
+                            <td><input type="text" name="materia_Martes_3" value="{{ datos_clases['Martes'][3] if datos_clases and 'Martes' in datos_clases and 3 in datos_clases['Martes'] else '' }}"></td>
+                            <td><input type="text" name="materia_Martes_4" value="{{ datos_clases['Martes'][4] if datos_clases and 'Martes' in datos_clases and 4 in datos_clases['Martes'] else '' }}"></td>
+                            <td><input type="text" name="materia_Martes_5" value="{{ datos_clases['Martes'][5] if datos_clases and 'Martes' in datos_clases and 5 in datos_clases['Martes'] else '' }}"></td>
+                            <td><input type="text" name="materia_Martes_6" value="{{ datos_clases['Martes'][6] if datos_clases and 'Martes' in datos_clases and 6 in datos_clases['Martes'] else '' }}"></td>
+                            <td><input type="text" name="materia_Martes_7" value="{{ datos_clases['Martes'][7] if datos_clases and 'Martes' in datos_clases and 7 in datos_clases['Martes'] else '' }}"></td>
+                        </tr>
+                        <tr>
+                            <td>Mi</td>
+                            <td><input type="text" name="materia_Miercoles_1" value="{{ datos_clases['Miercoles'][1] if datos_clases and 'Miercoles' in datos_clases and 1 in datos_clases['Miercoles'] else '' }}"></td>
+                            <td><input type="text" name="materia_Miercoles_2" value="{{ datos_clases['Miercoles'][2] if datos_clases and 'Miercoles' in datos_clases and 2  in datos_clases['Miercoles'] else '' }}"></td>
+                            <td><input type="text" name="materia_Miercoles_3" value="{{ datos_clases['Miercoles'][3] if datos_clases and 'Miercoles' in datos_clases and 3 in datos_clases['Miercoles'] else '' }}"></td>
+                            <td><input type="text" name="materia_Miercoles_4" value="{{ datos_clases['Miercoles'][4] if datos_clases and 'Miercoles' in datos_clases and 4 in datos_clases['Miercoles'] else '' }}"></td>
+                            <td><input type="text" name="materia_Miercoles_5" value="{{ datos_clases['Miercoles'][5] if datos_clases and 'Miercoles' in datos_clases and 5 in datos_clases['Miercoles'] else '' }}"></td>
+                            <td><input type="text" name="materia_Miercoles_6" value="{{ datos_clases['Miercoles'][6] if datos_clases and 'Miercoles' in datos_clases and 6 in datos_clases['Miercoles'] else '' }}"></td>
+                            <td><input type="text" name="materia_Miercoles_7" value="{{ datos_clases['Miercoles'][7] if datos_clases and 'Miercoles' in datos_clases and 7 in datos_clases['Miercoles'] else '' }}"></td>
+                        </tr>
+                        <tr>
+                            <td>JU</td>
+                            <td><input type="text" name="materia_Jueves_1" value="{{ datos_clases['Jueves'][1] if datos_clases and 'Jueves' in datos_clases and 1 in datos_clases['Jueves'] else '' }}"></td>
+                            <td><input type="text" name="materia_Jueves_2" value="{{ datos_clases['Jueves'][2] if datos_clases and 'Jueves' in datos_clases and 2 in datos_clases['Jueves'] else '' }}"></td>
+                            <td><input type="text" name="materia_Jueves_3" value="{{ datos_clases['Jueves'][3] if datos_clases and 'Jueves' in datos_clases and 3 in datos_clases['Jueves'] else '' }}"></td>
+                            <td><input type="text" name="materia_Jueves_4" value="{{ datos_clases['Jueves'][4] if datos_clases and 'Jueves' in datos_clases and 4 in datos_clases['Jueves'] else '' }}"></td>
+                            <td><input type="text" name="materia_Jueves_5" value="{{ datos_clases['Jueves'][5] if datos_clases and 'Jueves' in datos_clases and 5 in datos_clases['Jueves'] else '' }}"></td>
+                            <td><input type="text" name="materia_Jueves_6" value="{{ datos_clases['Jueves'][6] if datos_clases and 'Jueves' in datos_clases and 6 in datos_clases['Jueves'] else '' }}"></td>
+                            <td><input type="text" name="materia_Jueves_7" value="{{ datos_clases['Jueves'][7] if datos_clases and 'Jueves' in datos_clases and 7 in datos_clases['Jueves'] else '' }}"></td>
+                        </tr>
+                        <tr>
+                            <td>Vi</td>
+                            <td><input type="text" name="materia_Viernes_1" value="{{ datos_clases['Viernes'][1] if datos_clases and 'Viernes' in datos_clases and 1 in datos_clases['Viernes'] else '' }}"></td>
+                            <td><input type="text" name="materia_Viernes_2" value="{{ datos_clases['Viernes'][2] if datos_clases and 'Viernes' in datos_clases and 2 in datos_clases['Viernes'] else '' }}"></td>
+                            <td><input type="text" name="materia_Viernes_3" value="{{ datos_clases['Viernes'][3] if datos_clases and 'Viernes' in datos_clases and 3 in datos_clases['Viernes'] else '' }}"></td>
+                            <td><input type="text" name="materia_Viernes_4" value="{{ datos_clases['Viernes'][4] if datos_clases and 'Viernes' in datos_clases and 4 in datos_clases['Viernes'] else '' }}"></td>
+                            <td><input type="text" name="materia_Viernes_5" value="{{ datos_clases['Viernes'][5] if datos_clases and 'Viernes' in datos_clases and 5 in datos_clases['Viernes'] else '' }}"></td>
+                            <td><input type="text" name="materia_Viernes_6" value="{{ datos_clases['Viernes'][6] if datos_clases and 'Viernes' in datos_clases and 6 in datos_clases['Viernes'] else '' }}"></td>
+                            <td><input type="text" name="materia_Viernes_7" value="{{ datos_clases['Viernes'][7] if datos_clases and 'Viernes' in datos_clases and 7 in datos_clases['Viernes'] else '' }}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <button type="submit" class="boton-primario">Guardar horario de clases</button>  
+            </form>
+        {% else %}
+            <table class="tabla-horario_clases">
+                <thead>
+                    <tr>
+                        <th> </th>
+                        <th>1 <br> 6:00 - 6:55</th>
+                        <th>2 <br> 6:55 - 7:50</th>
+                        <th>3 <br> 7:50 - 8:45</th>
+                        <th>4 <br> 9:15 - 10:10</th>
+                        <th>5 <br> 10:10 - 11:05</th>
+                        <th>6 <br> 11:05 - 12:00</th>
+                        <th>7 <br> 12:00 - 1:00</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>LU</td>
+                        <td>{{ datos_clases['Lunes'][1] if datos_clases and 'Lunes' in datos_clases and 1 in datos_clases['Lunes'] else '-' }}</td>
+                        <td>{{ datos_clases['Lunes'][2] if datos_clases and 'Lunes' in datos_clases and 2 in datos_clases['Lunes'] else '-' }}</td>
+                        <td>{{ datos_clases['Lunes'][3] if datos_clases and 'Lunes' in datos_clases and 3 in datos_clases['Lunes'] else '-' }}</td>
+                        <td>{{ datos_clases['Lunes'][4] if datos_clases and 'Lunes' in datos_clases and 4 in datos_clases['Lunes'] else '-' }}</td>
+                        <td>{{ datos_clases['Lunes'][5] if datos_clases and 'Lunes' in datos_clases and 5 in datos_clases['Lunes'] else '-' }}</td>
+                        <td>{{ datos_clases['Lunes'][6] if datos_clases and 'Lunes' in datos_clases and 6 in datos_clases['Lunes'] else '-' }}</td>
+                        <td>{{ datos_clases['Lunes'][7] if datos_clases and 'Lunes' in datos_clases and 7 in datos_clases['Lunes'] else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>MA</td>
+                        <td>{{ datos_clases['Martes'][1] if datos_clases and 'Martes' in datos_clases and 1 in datos_clases['Martes'] else '-' }}</td>
+                        <td>{{ datos_clases['Martes'][2] if datos_clases and 'Martes' in datos_clases and 2 in datos_clases['Martes'] else '-' }}</td>
+                        <td>{{ datos_clases['Martes'][3] if datos_clases and 'Martes' in datos_clases and 3 in datos_clases['Martes'] else '-' }}</td>
+                        <td>{{ datos_clases['Martes'][4] if datos_clases and 'Martes' in datos_clases and 4 in datos_clases['Martes'] else '-' }}</td>
+                        <td>{{ datos_clases['Martes'][5] if datos_clases and 'Martes' in datos_clases and 5 in datos_clases['Martes'] else '-' }}</td>
+                        <td>{{ datos_clases['Martes'][6] if datos_clases and 'Martes' in datos_clases and 6 in datos_clases['Martes'] else '-' }}</td>
+                        <td>{{ datos_clases['Martes'][7] if datos_clases and 'Martes' in datos_clases and 7 in datos_clases['Martes'] else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>MI</td>
+                        <td>{{ datos_clases['Miercoles'][1] if datos_clases and 'Miercoles' in datos_clases and 1 in datos_clases['Miercoles'] else '-' }}</td>
+                        <td>{{ datos_clases['Miercoles'][2] if datos_clases and 'Miercoles' in datos_clases and 2 in datos_clases['Miercoles'] else '-' }}</td>
+                        <td>{{ datos_clases['Miercoles'][3] if datos_clases and 'Miercoles' in datos_clases and 3 in datos_clases['Miercoles'] else '-' }}</td>
+                        <td>{{ datos_clases['Miercoles'][4] if datos_clases and 'Miercoles' in datos_clases and 4 in datos_clases['Miercoles'] else '-' }}</td>
+                        <td>{{ datos_clases['Miercoles'][5] if datos_clases and 'Miercoles' in datos_clases and 5 in datos_clases['Miercoles'] else '-' }}</td>
+                        <td>{{ datos_clases['Miercoles'][6] if datos_clases and 'Miercoles' in datos_clases and 6 in datos_clases['Miercoles'] else '-' }}</td>
+                        <td>{{ datos_clases['Miercoles'][7] if datos_clases and 'Miercoles' in datos_clases and 7 in datos_clases['Miercoles'] else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>JU</td>
+                        <td>{{ datos_clases['Jueves'][1] if datos_clases and 'Jueves' in datos_clases and 1 in datos_clases['Jueves'] else '-' }}</td>
+                        <td>{{ datos_clases['Jueves'][2] if datos_clases and 'Jueves' in datos_clases and 2 in datos_clases['Jueves'] else '-' }}</td>
+                        <td>{{ datos_clases['Jueves'][3] if datos_clases and 'Jueves' in datos_clases and 3 in datos_clases['Jueves'] else '-' }}</td>
+                        <td>{{ datos_clases['Jueves'][4] if datos_clases and 'Jueves' in datos_clases and 4 in datos_clases['Jueves'] else '-' }}</td>
+                        <td>{{ datos_clases['Jueves'][5] if datos_clases and 'Jueves' in datos_clases and 5 in datos_clases['Jueves'] else '-' }}</td>
+                        <td>{{ datos_clases['Jueves'][6] if datos_clases and 'Jueves' in datos_clases and 6 in datos_clases['Jueves'] else '-' }}</td>
+                        <td>{{ datos_clases['Jueves'][7] if datos_clases and 'Jueves' in datos_clases and 7 in datos_clases['Jueves'] else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td>VI</td>
+                        <td>{{ datos_clases['Viernes'][1] if datos_clases and 'Viernes' in datos_clases and 1 in datos_clases['Viernes'] else '-' }}</td>
+                        <td>{{ datos_clases['Viernes'][2] if datos_clases and 'Viernes' in datos_clases and 2 in datos_clases['Viernes'] else '-' }}</td>
+                        <td>{{ datos_clases['Viernes'][3] if datos_clases and 'Viernes' in datos_clases and 3 in datos_clases['Viernes'] else '-' }}</td>
+                        <td>{{ datos_clases['Viernes'][4] if datos_clases and 'Viernes' in datos_clases and 4 in datos_clases['Viernes'] else '-' }}</td>
+                        <td>{{ datos_clases['Viernes'][5] if datos_clases and 'Viernes' in datos_clases and 5 in datos_clases['Viernes'] else '-' }}</td>
+                        <td>{{ datos_clases['Viernes'][6] if datos_clases and 'Viernes' in datos_clases and 6 in datos_clases['Viernes'] else '-' }}</td>
+                        <td>{{ datos_clases['Viernes'][7] if datos_clases and 'Viernes' in datos_clases and 7 in datos_clases['Viernes'] else '-' }}</td>
+                    </tr>
+                </tbody>
+            </table>
+                <a href="/horario?editar_clases=1" class="boton-primario" style="text-decoration: none; display: inline-block; margin-bottom: 10px;">Actualizar un dato</a>
+                <form action="/horario-clases/borrar" method="POST" onsubmit="return confirm('¿Estás seguro de que quieres borrar TODO el horario de clases? Esta acción no se puede deshacer.');"">
+                    <button type="submit" class="boton-eliminar">Borrar datos</button>
+                </form>
+        {% endif %}
+    </div>
+{% endblock %}

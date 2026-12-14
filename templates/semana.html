@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+
+    <h1>Semana</h1>
+    <p>Aquí se mostrarán todas tus semanas academicas.</p>
+    <p>¡podras agregar que actividades te asiganaron para la semana y tambien podras ver las actividades que te tocaban las anteriores semanas!</p>
+    <br>
+    <h2>Estas en la semana: {{ semana_actual }}</h2>
+    <div class="contenedor-semana">
+        <div class="navegacion-semana">
+            {% if mostrar_anterior %}
+                <a href="?num={{ semana_actual - 1 }}" class="boton-navegacion">← Semana anterior</a>
+            {% else %}
+                <span></span>
+            {% endif %}        
+            <h2>Semana {{ semana_actual }}</h2>            
+            <a href="?num={{ semana_actual + 1 }}" class="boton-navegacion">Semana siguiente →</a>
+        </div>
+        <div class="lista-semana">
+            {% for materia in lista_materias %}
+                <div class="tarjeta-materia-semana">
+                    <div class="info-materia">
+                        <span class="nombre-materia">{{ materia['nombre'] }}</span>
+                        
+                        {% if materia['id'] in circulares_dict %}
+                            <span class="texto-actividades">la(s) actividad(es) que tocan esta semana son: {{ circulares_dict[materia['id']] }}</span>
+                        {% endif %}
+                    </div>
+                    {% if materia['id'] in circulares_dict %}
+                        <a href="/materia/{{ materia['id'] }}" class="boton-ver-actividades">Ver actividades</a>
+                    {% else %}
+                        <form action="/semana/guardar" method="POST" class="form-semana">
+                            <input type="hidden" name="numero_semana" value="{{ semana_actual }}">
+                            <input type="hidden" name="materia_id" value="{{ materia['id'] }}">
+                            <span>¿que actividades te asignaron esta semana?:</span>
+                            <input type="text" name="numero_actividad" class="input-semana" placeholder="Ej: 4,5" required>
+                            <button type="submit" class="boton-guardar-semana">Guardar</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}

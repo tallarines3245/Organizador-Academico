@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+
+    <h1>Planificador Semanal</h1>
+    <p>Esta es nuestra sugerencia de estudio basada en tu tiempo libre y prioridades.</p>
+    <div class="contenedor-planificador">
+        {% for dia, tarea in recomendaciones.items() %}
+            <div class="tarjeta-dia">
+                <h3>{{dia}}</h3>
+                {% if tarea %}
+                    <strong>actividad: {{ tarea.titulo }}</strong>
+                    <span class="materia-tag">De: {{ tarea.nombre_materia }}</span>
+                    <span class="prioridad-tag">prioridad: {{ tarea.prioridad }}</span>
+                    <span class="preguntas-tag">cantidad de preguntas: {{ tarea.preguntas }}</span>
+                    <span class="tiempo-tag">tiempo estimado: {{ tarea.tiempo_estimado }} h</span>
+                    <span class="estado-tag">estado: {{ tarea.estado }}</span>
+                    <form action="/actividad/{{ tarea.id }}/cambiar_estado" method="POST" style="margin-top: 15px;">
+                        <input type="hidden" name="nuevo_estado" value="Hecha">
+                        <button type="submit" class="boton-completar">Marcar como Hecha</button>
+                    </form>
+                {% else %}
+                    <p class="mensaje-libre">no hay actividades asignadas para este dia. ¡Es tiempo para repasar o descansar!</p>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}
