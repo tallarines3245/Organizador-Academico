@@ -1,4 +1,5 @@
 from flask import Flask, render_template, request, redirect, url_for, flash
+import os
 import sqlite3
 from sqlite3 import Error
 app = Flask(__name__)
@@ -354,6 +355,8 @@ def crear_tabla():
             print(f"error al crear la tabla: {e}")
         finally:
             conexion.close()
+crear_tabla()
+
 if __name__ == '__main__':
-    crear_tabla()
-    app.run(debug=True)
+    port = int(os.environ.get('PORT', 5000))
+    app.run(host='0.0.0.0', port=port, debug=False)
