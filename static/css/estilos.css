@@ -504,7 +504,7 @@ li{
     border-radius: 12px;
     padding: 20px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-    border: 1px solid#000000;
+    border: 1px solid #000000;
     border-top: 5px solid #1a1a5e;
     display: flex;
     flex-direction: column;
@@ -635,15 +635,11 @@ li{
     font-size: 15px;
     outline: none;
 }
-/* =========================================
-   1. CONTENEDOR PRINCIPAL Y NAVEGACIÓN
-   ========================================= */
 .contenedor-semana {
     max-width: 900px;
     margin: 40px auto;
     padding: 0 20px;
 }
-
 .navegacion-semana {
     display: flex;
     justify-content: space-between;
@@ -654,13 +650,11 @@ li{
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
     margin-bottom: 25px;
 }
-
 .navegacion-semana h2 {
     margin: 0;
     color: #1a1a5e;
     font-size: 22px;
 }
-
 .boton-navegacion {
     text-decoration: none;
     background-color: #e0e7ff;
@@ -670,20 +664,14 @@ li{
     font-weight: bold;
     transition: background-color 0.3s;
 }
-
 .boton-navegacion:hover {
     background-color: #c7d2fe;
 }
-
-/* =========================================
-   2. LA TARJETA DE CADA MATERIA
-   ========================================= */
 .lista-semana {
     display: flex;
     flex-direction: column;
     gap: 15px;
 }
-
 .tarjeta-materia-semana {
     background-color: white;
     padding: 20px;
@@ -695,24 +683,20 @@ li{
     border-left: 5px solid #8A2BE2; /* Detalle morado */
     transition: transform 0.2s;
 }
-
 .tarjeta-materia-semana:hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
 }
-
 .info-materia {
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
-
 .nombre-materia {
     font-size: 18px;
     font-weight: bold;
     color: #333;
 }
-
 .texto-actividades {
     font-size: 14px;
     color: #666;
@@ -721,16 +705,11 @@ li{
     border-radius: 6px;
     display: inline-block;
 }
-
-/* =========================================
-   3. FORMULARIO Y BOTONES DE ACCIÓN
-   ========================================= */
 .form-semana {
     display: flex;
     gap: 10px;
     align-items: center;
 }
-
 .input-semana {
     padding: 10px;
     border: 1px solid #ccc;
@@ -739,11 +718,9 @@ li{
     width: 150px;
     outline: none;
 }
-
 .input-semana:focus {
     border-color: #1a1a5e;
 }
-
 .boton-guardar-semana {
     background-color: #28a745;
     color: white;
@@ -754,11 +731,9 @@ li{
     cursor: pointer;
     transition: background-color 0.3s;
 }
-
 .boton-guardar-semana:hover {
     background-color: #218838;
 }
-
 .boton-ver-actividades {
     text-decoration: none;
     background-color: #1a1a5e;
@@ -769,7 +744,151 @@ li{
     font-weight: bold;
     transition: background-color 0.3s;
 }
-
 .boton-ver-actividades:hover {
     background-color: #0d0d3a;
+}
+@media (max-width: 768px) {
+    body {
+        font-size: 16px;
+        padding: 10px;
+    }
+    header {
+        flex-direction: column;
+        gap: 10px;
+        padding: 15px 10px;
+        text-align: center;
+    }
+    nav ul {
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 0;
+        gap: 5px;
+    }
+    nav li {
+        padding: 5px;
+    }
+    nav a {
+        font-size: 14px;
+        padding: 6px 8px;
+    }
+    .contenedor-formulario {
+        padding: 20px;
+        margin: 20px 10px;
+        width: auto;
+        box-shadow: 8px 8px 12px rgba(0, 0, 0, 0.2);
+    }
+    .campo-input {
+        font-size: 16px;
+    }
+    .contenedor-estadisticas {
+        grid-template-columns: repeat(2, 1fr);
+        padding: 0 10px;
+    }
+    .materia-item {
+        flex-direction: column;
+        align-items: stretch;
+        max-width: 100%;
+        width: 100%;
+        box-sizing: border-box;
+    }
+    .acciones-materia {
+        flex-direction: row;
+        flex-wrap: wrap;
+        margin-left: 0;
+        margin-top: 10px;
+        justify-content: center;
+    }
+    .acciones-materia a {
+        flex: 1;
+        text-align: center;
+        min-width: 120px;
+    }
+    .actividad-item {
+        width: auto;
+        max-width: 100%;
+        margin-left: 0;
+        margin-right: 0;
+        margin-bottom: 20px;
+        box-sizing: border-box;
+    }
+    .cabecera-actividad {
+        font-size: 24px;
+    }
+    .acciones-actividad form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .acciones-actividad select,
+    .acciones-actividad button {
+        width: 100%;
+    }
+    .tabla-scroll {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 5px;
+        box-sizing: border-box;
+    }
+    .tabla-horario {
+        min-width: 700px;
+        width: 100%;
+    }
+    .tabla-horario_clases {
+        min-width: 820px; 
+        width: 100%;
+    }
+    .contenedor-horario,
+    .contenedor-horario_clases {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.25);
+    }
+    .boton-primario {
+        width: 100%;
+        box-sizing: border-box;
+    }
+    .acciones-horario {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 10px;
+    }
+    .acciones-horario a,
+    .acciones-horario form,
+    .acciones-horario button {
+        width: 100%;
+        box-sizing: border-box;
+        text-align: center;
+        margin: 0;
+    }
+    .tarjeta-materia-semana {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+    .form-semana {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .input-semana,
+    .boton-guardar-semana,
+    .boton-ver-actividades {
+        width: 100%;
+        box-sizing: border-box;
+        text-align: center;
+    }
+    .navegacion-semana {
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+    }
+    .contenedor-planificador {
+        grid-template-columns: 1fr;
+        padding: 0 10px;
+    }
+    .acciones-tabla {
+        flex-direction: column;
+        align-items: stretch;
+    }
 }
