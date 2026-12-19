@@ -144,36 +144,49 @@ def planificador():
     cursor = conexion.cursor()
     cursor.execute("SELECT dia, materia FROM horario_clases")
     clases_guardadas = cursor.fetchall()
-    cursor.execute("""SELECT a.*, m.nombre as nombre_materia
+    cursor.execute("""
+        SELECT a.*, m.nombre as nombre_materia
         FROM actividades a
         JOIN materias m ON a.materia_id = m.id
-        WHERE a.estado IN ('Pendiente', 'En proceso') 
-        ORDER BY 
-            CASE a.estado 
-                WHEN 'Pendiente' THEN 1 
-                WHEN 'En proceso' THEN 2 
+        WHERE a.estado IN ('Pendiente', 'En proceso')
+        ORDER BY
+            CASE a.estado
+                WHEN 'Pendiente' THEN 1
+                WHEN 'En proceso' THEN 2
             END ASC,
-            CASE a.prioridad 
-                WHEN 'Alta' THEN 1 
-                WHEN 'Media' THEN 2 
-                WHEN 'Baja' THEN 3 
+            CASE a.prioridad
+                WHEN 'Alta' THEN 1
+                WHEN 'Media' THEN 2
+                WHEN 'Baja' THEN 3
             END ASC,
-            a.preguntas ASC""")
+            a.preguntas ASC
+    """)
     actividades_ordenadas = cursor.fetchall()
-    materias_por_dia = {}
+    cursor.close()
+    conexion.close()
+    def normalizar(texto):
+        if texto is None:
+            return ""
+        texto = str(texto).strip().lower()
+        reemplazos = {"á": "a", "é": "e", "í": "i", "ó": "o", "ú": "u"}
+        for a, b in reemplazos.items():
+            texto = texto.replace(a, b)
+        return texto
+    dias_semana = ["Lunes", "Martes", "Miercoles", "Jueves", "Viernes"]
+    materias_por_dia = {dia: [] for dia in dias_semana}
     for clase in clases_guardadas:
-        dia = clase['dia'] 
-        materia = clase['materia']
-        
-        if dia not in materias_por_dia:
-            materias_por_dia[dia] = []
-        materias_por_dia[dia].append(materia)
+        dia = clase['dia']
+        materia = normalizar(clase['materia'])
+        if dia in materias_por_dia and materia:
+            materias_por_dia[dia].append(materia)
     recomendaciones = {}
     actividades_asignadas = set()
-    for dia, lista_materias in materias_por_dia.items():
+    for dia in dias_semana:
         recomendaciones[dia] = None
+        materias_del_dia = materias_por_dia[dia]
         for actividad in actividades_ordenadas:
-            if actividad['nombre_materia'] in lista_materias and actividad['id'] not in actividades_asignadas:
+            nombre_act = normalizar(actividad['nombre_materia'])
+            if nombre_act in materias_del_dia and actividad['id'] not in actividades_asignadas:
                 recomendaciones[dia] = actividad
                 actividades_asignadas.add(actividad['id'])
                 break
