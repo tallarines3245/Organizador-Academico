@@ -370,20 +370,23 @@ def guardar_horario():
     cursor = conexion.cursor()
     dias = ["Lunes", "Martes", "Miercoles", "Jueves", "Viernes", "Sabado", "Domingo"]
     for dia in dias:
-        nombre_campo = dia.lower() + "_salida"
-        hora_salida = request.form.get(nombre_campo)
-        compromiso = dia.lower() + "_compromiso"
-        el_compromiso = request.form.get(compromiso)
-        tiempo_libre = dia.lower() + "_tiempo_libre"
-        libre = request.form.get(tiempo_libre)
-        Notas = dia.lower() + "_notas"
-        la_nota = request.form.get(Notas)
+        prefijo = dia.lower()
+        hora_salida = request.form.get(prefijo + "_salida", "").strip()
+        el_compromiso = request.form.get(prefijo + "_compromiso", "").strip()
+        libre = request.form.get(prefijo + "_tiempo_libre", "").strip()
+        la_nota = request.form.get(prefijo + "_notas", "").strip()
         cursor.execute("SELECT id FROM horario WHERE dia = ?", (dia,))
         existe = cursor.fetchone()
         if existe is not None:
-            cursor.execute("UPDATE horario SET hora_salida = ?, compromiso = ?, tiempo_libre = ?, notas = ? WHERE dia = ?",(hora_salida, el_compromiso, libre, la_nota, dia))
+            cursor.execute(
+                "UPDATE horario SET hora_salida = ?, compromiso = ?, tiempo_libre = ?, notas = ? WHERE dia = ?",
+                (hora_salida, el_compromiso, libre, la_nota, dia)
+            )
         else:
-            cursor.execute("INSERT INTO horario (dia, hora_salida, compromiso, tiempo_libre, notas) VALUES (?, ?, ?, ?, ?)",(dia, hora_salida, el_compromiso, libre, la_nota))
+            cursor.execute(
+                "INSERT INTO horario (dia, hora_salida, compromiso, tiempo_libre, notas) VALUES (?, ?, ?, ?, ?)",
+                (dia, hora_salida, el_compromiso, libre, la_nota)
+            )
     conexion.commit()
     cursor.close()
     conexion.close()

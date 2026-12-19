@@ -22,49 +22,49 @@
                                 <td>Lunes</td>
                                 <td><input type="time" name="lunes_salida" value="{{ datos['Lunes']['hora_salida'] if datos and 'Lunes' in datos else '' }}"></td>
                                 <td><input type="text" name="lunes_compromiso" value="{{ datos['Lunes']['compromiso'] if datos and 'Lunes' in datos else '' }}"></td>
-                                <td><input type="text" name="lunes_tiempo_libre" value="{{ datos['Lunes']['tiempo_libre'] if datos and 'Lunes' in datos else '' }}"></td>
+                                <td><input type="number" name="lunes_tiempo_libre" value="{{ datos['Lunes']['tiempo_libre'] if datos and 'Lunes' in datos else '' }}"></td>
                                 <td><input type="text" name="lunes_notas" value="{{ datos['Lunes']['notas'] if datos and 'Lunes' in datos else '' }}"></td>
                             </tr>    
                             <tr>
                                 <td>Martes</td>
                                 <td><input type="time" name="martes_salida" value="{{ datos['Martes']['hora_salida'] if datos and 'Martes' in datos else '' }}"></td>
                                 <td><input type="text" name="martes_compromiso" value="{{ datos['Martes']['compromiso'] if datos and 'Martes' in datos else '' }}"></td>
-                                <td><input type="text" name="martes_tiempo_libre" value="{{ datos['Martes']['tiempo_libre'] if datos and 'Martes' in datos else '' }}"></td>
+                                <td><input type="number" name="martes_tiempo_libre" value="{{ datos['Martes']['tiempo_libre'] if datos and 'Martes' in datos else '' }}"></td>
                                 <td><input type="text" name="martes_notas" value="{{ datos['Martes']['notas'] if datos and 'Martes' in datos else '' }}"></td>
                             </tr>  
                             <tr>
                                 <td>Miercoles</td>
                                 <td><input type="time" name="miercoles_salida" value="{{ datos['Miercoles']['hora_salida'] if datos and 'Miercoles' in datos else '' }}"></td>
                                 <td><input type="text" name="miercoles_compromiso" value="{{ datos['Miercoles']['compromiso'] if datos and 'Miercoles' in datos else '' }}"></td>
-                                <td><input type="text" name="miercoles_tiempo_libre" value="{{ datos['Miercoles']['tiempo_libre'] if datos and 'Miercoles' in datos else '' }}"></td>
+                                <td><input type="number" name="miercoles_tiempo_libre" value="{{ datos['Miercoles']['tiempo_libre'] if datos and 'Miercoles' in datos else '' }}"></td>
                                 <td><input type="text" name="miercoles_notas" value="{{ datos['Miercoles']['notas'] if datos and 'Miercoles' in datos else '' }}"></td>
                             </tr>
                             <tr>
                                 <td>Jueves</td>
                                 <td><input type="time" name="jueves_salida" value="{{ datos['Jueves']['hora_salida'] if datos and 'Jueves' in datos else '' }}"></td>
                                 <td><input type="text" name="jueves_compromiso" value="{{ datos['Jueves']['compromiso'] if datos and 'Jueves' in datos else '' }}"></td>
-                                <td><input type="text" name="jueves_tiempo_libre" value="{{ datos['Jueves']['tiempo_libre'] if datos and 'Jueves' in datos else '' }}"></td>
+                                <td><input type="number" name="jueves_tiempo_libre" value="{{ datos['Jueves']['tiempo_libre'] if datos and 'Jueves' in datos else '' }}"></td>
                                 <td><input type="text" name="jueves_notas" value="{{ datos['Jueves']['notas'] if datos and 'Jueves' in datos else '' }}"></td>
                             </tr>
                             <tr>
                                 <td>Viernes</td>
                                 <td><input type="time" name="viernes_salida" value="{{ datos['Viernes']['hora_salida'] if datos and 'Viernes' in datos else '' }}"></td>
                                 <td><input type="text" name="viernes_compromiso" value="{{ datos['Viernes']['compromiso'] if datos and 'Viernes' in datos else '' }}"></td>
-                                <td><input type="text" name="viernes_tiempo_libre" value="{{ datos['Viernes']['tiempo_libre'] if datos and 'Viernes' in datos else '' }}"></td>
+                                <td><input type="number" name="viernes_tiempo_libre" value="{{ datos['Viernes']['tiempo_libre'] if datos and 'Viernes' in datos else '' }}"></td>
                                 <td><input type="text" name="viernes_notas" value="{{ datos['Viernes']['notas'] if datos and 'Viernes' in datos else '' }}"></td>
                             </tr>
                             <tr>
                                 <td>Sabado</td>
                                 <td><input type="time" name="sabado_salida" value="{{ datos['Sabado']['hora_salida'] if datos and 'Sabado' in datos else '' }}"></td>
                                 <td><input type="text" name="sabado_compromiso" value="{{ datos['Sabado']['compromiso'] if datos and 'Sabado' in datos else '' }}"></td>
-                                <td><input type="text" name="sabado_tiempo_libre" value="{{ datos['Sabado']['tiempo_libre'] if datos and 'Sabado' in datos else '' }}"></td>
+                                <td><input type="number" name="sabado_tiempo_libre" value="{{ datos['Sabado']['tiempo_libre'] if datos and 'Sabado' in datos else '' }}"></td>
                                 <td><input type="text" name="sabado_notas" value="{{ datos['Sabado']['notas'] if datos and 'Sabado' in datos else '' }}"></td>
                             </tr>
                             <tr>
                                 <td>Domingo</td>
                                 <td><input type="time" name="domingo_salida" value="{{ datos['Domingo']['hora_salida'] if datos and 'Domingo' in datos else '' }}"></td>
                                 <td><input type="text" name="domingo_compromiso" value="{{ datos['Domingo']['compromiso'] if datos and 'Domingo' in datos else '' }}"></td>
-                                <td><input type="text" name="domingo_tiempo_libre" value="{{ datos['Domingo']['tiempo_libre'] if datos and 'Domingo' in datos else '' }}"></td>
+                                <td><input type="number" name="domingo_tiempo_libre" value="{{ datos['Domingo']['tiempo_libre'] if datos and 'Domingo' in datos else '' }}"></td>
                                 <td><input type="text" name="domingo_notas" value="{{ datos['Domingo']['notas'] if datos and 'Domingo' in datos else '' }}"></td>
                             </tr>    
                         </tbody>
@@ -90,10 +90,10 @@
                             <td>{{ datos['Lunes']['hora_salida'] }}</td>
                             <td>{{ datos['Lunes']['compromiso'] }}</td>
                             <td>{{ datos['Lunes']['tiempo_libre'] }}</td>
+                            <td>{{ datos['Lunes']['notas'] }}</td>
                         </tr>    
                         <tr>
                             <td>Martes</td>
-                            <td>{{ datos['Lunes']['notas'] }}</td>
                             <td>{{ datos['Martes']['hora_salida'] }}</td>
                             <td>{{ datos['Martes']['compromiso'] }}</td>
                             <td>{{ datos['Martes']['tiempo_libre'] }}</td>
