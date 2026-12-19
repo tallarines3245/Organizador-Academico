@@ -44,8 +44,43 @@ def inicio():
 def materias():
     conexion = obtener_conexion()
     cursor = conexion.cursor()
-    cursor.execute("SELECT * FROM materias")
-    lista_materias = cursor.fetchall()
+    cursor.execute("""
+        SELECT m.*,
+        COUNT(a.id) AS total_reales,
+        SUM(CASE WHEN a.estado = 'Hecha' THEN 1 ELSE 0 END) AS hechas,
+        SUM(CASE WHEN a.estado = 'En proceso' THEN 1 ELSE 0 END) AS en_proceso,
+        SUM(CASE WHEN a.estado = 'Pendiente' THEN 1 ELSE 0 END) AS pendientes
+        FROM materias m
+        LEFT JOIN actividades a ON a.materia_id = m.id
+        GROUP BY m.id
+    """)
+    filas = cursor.fetchall()
+    lista_materias = []
+    for fila in filas:
+        total = fila["total_reales"] or 0
+        hechas = fila["hechas"] or 0
+        en_proceso = fila["en_proceso"] or 0
+        if total == 0:
+            estado_texto = "Sin actividades"
+            estado_color = "#9ca3af" 
+        elif hechas == total:
+            estado_texto = "Completada"
+            estado_color = "#28a745"  
+        elif hechas > 0 or en_proceso > 0:
+            estado_texto = "En progreso"
+            estado_color = "#ffc107"  
+        else:
+            estado_texto = "Pendiente"
+            estado_color = "#ff4d4d"  
+        lista_materias.append({
+            "id": fila["id"],
+            "nombre": fila["nombre"],
+            "color": fila["color"],
+            "total_actividades": fila["total_actividades"],
+            "creadas": total,
+            "estado_texto": estado_texto,
+            "estado_color": estado_color
+        })
     cursor.close()
     conexion.close()
     return render_template("materias.html", materias=lista_materias)
@@ -80,16 +115,28 @@ def semana():
     return render_template("semana.html", semana_actual=semana_actual, mostrar_anterior=mostrar_anterior, lista_materias=lista_materias, circulares_dict=circular_dict)
 @app.route('/semana/guardar', methods=['POST'])
 def guardar_semana():
-    numero_semana = request.form["numero_semana"]
-    materia_id = request.form["materia_id"]
-    numero_actividad = request.form["numero_actividad"]
+    numero_semana = request.form.get("numero_semana", "").strip()
+    materia_id = request.form.get("materia_id", "").strip()
+    numero_actividad = request.form.get("numero_actividad", "").strip()
+    if not numero_semana.isdigit() or not materia_id.isdigit():
+        flash("Datos de semana o materia inválidos.", "error")
+        return redirect(url_for('semana'))
+    if not numero_actividad:
+        flash("Debes ingresar al menos un número de actividad.", "error")
+        return redirect(url_for('semana', num=int(numero_semana)))
     conexion = obtener_conexion()
     cursor = conexion.cursor()
-    cursor.execute("INSERT INTO circular_semana (numero_semana, materia_id, numero_actividad) VALUES (?, ?, ?)", (numero_semana, materia_id, numero_actividad))
-    conexion.commit()
+    cursor.execute("SELECT id FROM circular_semana WHERE numero_semana = ? AND materia_id = ?",(int(numero_semana), int(materia_id)))
+    ya_existe = cursor.fetchone()
+    if ya_existe is None:
+        cursor.execute("INSERT INTO circular_semana (numero_semana, materia_id, numero_actividad) VALUES (?, ?, ?)",(int(numero_semana), int(materia_id), numero_actividad))
+        conexion.commit()
+        flash("Actividades registradas correctamente.", "success")
+    else:
+        flash("Esta materia ya tiene actividades registradas para esta semana.", "error")
     cursor.close()
     conexion.close()
-    return redirect(url_for('semana', num=numero_semana))
+    return redirect(url_for('semana', num=int(numero_semana)))
 #--------------planificador------------------------
 @app.route('/planificador')
 def planificador():
@@ -122,34 +169,100 @@ def planificador():
             materias_por_dia[dia] = []
         materias_por_dia[dia].append(materia)
     recomendaciones = {}
+    actividades_asignadas = set()
     for dia, lista_materias in materias_por_dia.items():
         recomendaciones[dia] = None
         for actividad in actividades_ordenadas:
-            if actividad['nombre_materia'] in lista_materias:
+            if actividad['nombre_materia'] in lista_materias and actividad['id'] not in actividades_asignadas:
                 recomendaciones[dia] = actividad
+                actividades_asignadas.add(actividad['id'])
                 break
     return render_template("planificador.html", recomendaciones=recomendaciones)
+@app.route('/planificador/detalle/<int:actividad_id>')
+def detalle_recomendacion(actividad_id):
+    dia = request.args.get('dia', '')
+    conexion = obtener_conexion()
+    cursor = conexion.cursor()
+    cursor.execute("""SELECT a.*, m.nombre AS nombre_materia 
+    FROM actividades a 
+    JOIN materias m ON a.materia_id = m.id
+    WHERE a.id = ?
+    """, (actividad_id,))
+    actividad = cursor.fetchone()
+    if actividad is None:
+        cursor.close()
+        conexion.close()
+        flash("La actividad ya no existe o fue eliminada.", "error")
+        return redirect(url_for('planificador'))
+    cursor.execute("SELECT * FROM horario WHERE dia = ?", (dia,))
+    disponibilidad = cursor.fetchone()
+    cursor.execute("SELECT bloque FROM horario_clases WHERE dia = ? AND materia = ? ORDER BY bloque",(dia, actividad["nombre_materia"]))
+    bloques = cursor.fetchall()
+    cursor.close()
+    conexion.close()
+    motivos = []
+    if dia:
+        motivos.append(f"Tu horario de clases marca {actividad['nombre_materia']} el día {dia}.")
+    if disponibilidad:
+        salida = disponibilidad["hora_salida"] or "sin registrar"
+        comp = disponibilidad["compromiso"] or "sin compromisos anotados"
+        libre = disponibilidad["tiempo_libre"]
+        libre_txt = "no registrado" if libre in (None, "") else f"{libre} h"
+        motivos.append(
+            f"Ese día sales a las {salida}, tienes como compromiso: {comp}, y tu tiempo libre anotado es {libre_txt}."
+        )
+        try:
+            libre_num = float(str(libre).lower().replace("horas", "").replace("hora", "").replace("h", "").strip())
+            est_num = float(actividad["tiempo_estimado"] or 0)
+            if est_num > 0:
+                if libre_num >= est_num:
+                    motivos.append(f"Tu tiempo libre ({libre_num:g} h) alcanza para completar esta actividad (estimada en {est_num:g} h).")
+                else:
+                    motivos.append(f"Tu tiempo libre ({libre_num:g} h) es menor al tiempo estimado ({est_num:g} h); te conviene dividirla o avanzar una parte.")
+        except (ValueError, TypeError):
+            pass
+    else:
+        motivos.append("Aún no has registrado tu horario de disponibilidad para este día.")
+    motivos.append(f"El sistema la eligió primero porque está en estado '{actividad['estado']}' "f"(las Pendientes van antes que las En proceso), tiene prioridad '{actividad['prioridad']}' "f"y tiene {actividad['preguntas'] or 0} preguntas.")
+    return render_template("mas_info.html", actividad=actividad, dia=dia, disponibilidad=disponibilidad, bloques=bloques, motivos=motivos)
 #--------------------MATERIA------------------------
 @app.route('/agregar_materia', methods=['POST'])
 def agregar_materia():
-    if request.method == 'POST':
-        nombre = request.form["nombre"]
-        color = request.form["color"]
-        actividades = request.form["total_actividades"]
-        enviar = obtener_conexion()
-        cursor = enviar.cursor()
-        cursor.execute("INSERT INTO materias(nombre, color, total_actividades) VALUES(?,?,?)", (nombre, color, actividades))
-        enviar.commit()
-        enviar.close()
+    nombre = request.form.get("nombre", "").strip()
+    color = request.form.get("color", "").strip()
+    actividades_texto = request.form.get("total_actividades", "").strip()
+    if len(nombre) < 4:
+        flash("El nombre de la materia debe contener mínimo 4 caracteres.", "error")
         return redirect(url_for('materias'))
+    if not color:
+        flash("Debes seleccionar una importancia/color.", "error")
+        return redirect(url_for('materias'))
+    try:
+        actividades = int(actividades_texto)
+        if actividades < 1 or actividades > 20:
+            raise ValueError
+    except ValueError:
+        flash("El número de actividades debe ser un número entre 1 y 20.", "error")
+        return redirect(url_for('materias'))
+    enviar = obtener_conexion()
+    cursor = enviar.cursor()
+    cursor.execute("INSERT INTO materias(nombre, color, total_actividades) VALUES(?,?,?)", (nombre, color, actividades))
+    enviar.commit()
+    cursor.close()
+    enviar.close()
+    flash("Materia agregada correctamente.", "success")
+    return redirect(url_for('materias'))
 @app.route('/eliminar_materia/<int:id>')
 def eliminar_materia(id):
     conexion = obtener_conexion()
     cursor = conexion.cursor()
+    cursor.execute("DELETE FROM circular_semana WHERE materia_id = ?", (id,))
     cursor.execute("DELETE FROM actividades WHERE materia_id = ?", (id,))
     cursor.execute("DELETE FROM materias WHERE id = ?", (id,))
     conexion.commit()
+    cursor.close()
     conexion.close()
+    flash("Materia eliminada correctamente.", "success")
     return redirect(url_for('materias'))
 @app.route('/materia/<int:id>')
 def detalle_materia(id):
@@ -218,7 +331,9 @@ def cambiar_estado(id):
     conexion.commit()
     cursor.close()
     conexion.close()
-    return redirect(url_for("detalle_materia", id=id_materia ))  
+    if request.form.get("volver") == "planificador":
+        return redirect(url_for("planificador"))
+    return redirect(url_for("detalle_materia", id=id_materia))
 @app.route('/actividad/<int:id>/eliminar', methods=['GET'])
 def eliminar_actividad(id):
     conexion = obtener_conexion()
@@ -359,4 +474,4 @@ crear_tabla()
 
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 5000))
-    app.run(host='0.0.0.0', port=port, debug=False)
+    app.run(host='0.0.0.0', port=port, debug=True)

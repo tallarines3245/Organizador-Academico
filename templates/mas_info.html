@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+    <div class="contenedor-mas-info">
+        <div class="contenedor-volver">
+            <a href="/planificador" class="boton-volver">← Volver al Planificador</a>
+        </div>
+        <h1>¿Por qué te recomendamos esta actividad?</h1>
+        {% if dia %}
+            <p class="subtitulo-info">Recomendación para el día <strong>{{ dia }}</strong></p>
+        {% endif %}
+        <div class="tarjeta-detalle-actividad">
+            <div class="cabecera-info">
+                <h2>{{ actividad.numero }}. {{ actividad.titulo }}</h2>
+                <span class="materia-tag">Materia: {{ actividad.nombre_materia }}</span>
+            </div>
+            <div class="etiquetas-info">
+                <span class="estado-tag">Estado: {{ actividad.estado }}</span>
+                <span class="prioridad-tag">Prioridad: {{ actividad.prioridad }}</span>
+                <span class="preguntas-tag">Preguntas: {{ actividad.preguntas or 0 }}</span>
+                <span class="tiempo-tag">Tiempo estimado: {{ actividad.tiempo_estimado }} h</span>
+            </div>
+            <div class="bloque-motivos">
+                <h3>Motivos de la recomendación</h3>
+                <ul class="lista-motivos">
+                    {% for motivo in motivos %}
+                        <li>{{ motivo }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% if bloques %}
+                <div class="bloque-disponibilidad">
+                    <h3>Bloques de esta materia en tu horario de clases</h3>
+                    <p>El día <strong>{{ dia }}</strong> tienes <strong>{{ actividad.nombre_materia }}</strong> en el/los bloque(s): 
+                        {% for b in bloques %}
+                            <span class="bloque-chip">{{ b['bloque'] }}</span>
+                        {% endfor %}
+                    </p>
+                </div>
+            {% endif %}
+            {% if disponibilidad %}
+                <div class="bloque-disponibilidad">
+                    <h3>Tu disponibilidad ese día</h3>
+                    <p><strong>Hora de salida:</strong> {{ disponibilidad['hora_salida'] or 'No registrada' }}</p>
+                    <p><strong>Compromiso:</strong> {{ disponibilidad['compromiso'] or 'Sin compromisos registrados' }}</p>
+                    <p><strong>Tiempo libre:</strong> {{ disponibilidad['tiempo_libre'] or 'No registrado' }} h</p>
+                    {% if disponibilidad['notas'] %}
+                        <p><strong>Notas:</strong> {{ disponibilidad['notas'] }}</p>
+                    {% endif %}
+                </div>
+            {% endif %}
+            <div class="acciones-info">
+                <form action="/actividad/{{ actividad.id }}/cambiar_estado" method="POST">
+                    <input type="hidden" name="nuevo_estado" value="Hecha">
+                    <input type="hidden" name="volver" value="planificador">
+                    <button type="submit" class="boton-completar">✓ Marcar como Hecha</button>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}

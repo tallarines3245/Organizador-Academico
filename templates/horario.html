@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block contenido %}
     <h1>Tu organizador de semana</h1>
-    <p>Aqui pordras organizar tu tiempo fuera del colegio. <br>
+    <p>Aqui podrás organizar tu tiempo fuera del colegio. <br>
         Registra tu hora de salida, tus compromisos y calcula tu tiempo libre real para saber cuándo puedes estudiar.</p>
     <div class="contenedor-horario">
         {% if modo == "edicion" %}
@@ -90,10 +90,10 @@
                             <td>{{ datos['Lunes']['hora_salida'] }}</td>
                             <td>{{ datos['Lunes']['compromiso'] }}</td>
                             <td>{{ datos['Lunes']['tiempo_libre'] }}</td>
-                            <td>{{ datos['Lunes']['notas'] }}</td>
                         </tr>    
                         <tr>
                             <td>Martes</td>
+                            <td>{{ datos['Lunes']['notas'] }}</td>
                             <td>{{ datos['Martes']['hora_salida'] }}</td>
                             <td>{{ datos['Martes']['compromiso'] }}</td>
                             <td>{{ datos['Martes']['tiempo_libre'] }}</td>
@@ -148,7 +148,7 @@
     <br>
     <hr>
     <h1>Tu horario de clases</h1>
-    <p>Aqui podras registrar tu horario de clases. <br>
+    <p>Aquí podrás registrar tu horario de clases. <br>
         Ten siempre el control total de tu semana escolar y llega siempre preparado a cada clase.
     </p>
     <div class="contenedor-horario_clases">

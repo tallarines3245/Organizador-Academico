@@ -30,7 +30,7 @@
                             </select>
                             <button type="submit" class="actualizar">Actualizar</button>  
                         </form>   
-                        <a href="/actividad/{{ actividad['id'] }}/eliminar" class="boton-eliminar">Eliminar</a>
+                        <a href="/actividad/{{ actividad['id'] }}/eliminar" class="boton-eliminar" onclick="return confirm('¿Seguro que quieres eliminar esta actividad?');">Eliminar</a>
                     </div>
                 </li>
             {% endfor %}
