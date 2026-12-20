@@ -1571,3 +1571,153 @@ html[data-tema] .bloque-motivos strong {
 html[data-tema] .cabecera-info .materia-tag {
     color: var(--text-muted) !important;
 }
+/* NAVEGACION EN MOVIL MEJORADA-M.A.I.A*/
+.btn-nav-movil {
+    display: none; 
+}
+@media (max-width: 768px) {
+    .nav-principal {
+        position: relative;
+        width: 100%;
+    }
+    .btn-nav-movil {
+        display: block;
+        width: 100%;
+        padding: 10px 14px;
+        border: none;
+        border-radius: 20px;
+        background-color: rgba(255, 255, 255, 0.14);
+        color: var(--text-main, #ffffff);
+        font-size: 14px;
+        font-weight: bold;
+        cursor: pointer;
+        text-align: center;
+    }
+    .nav-lista {
+        display: none;
+        flex-direction: column;
+        gap: 6px;
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        right: 0;
+        padding: 8px;
+        background-color: var(--bg-header, #0e0e31);
+        border-radius: 10px;
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+        z-index: 80;
+    }
+    .nav-lista.abierto {
+        display: flex;
+    }
+    .nav-lista li {
+        padding: 0;
+        width: 100%;
+    }
+    .nav-lista a {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background-color: rgba(255, 255, 255, 0.08);
+        color: var(--text-main, #ffffff);
+        font-size: 15px;
+        text-align: left;
+        text-decoration: none;
+    }
+    .nav-lista a:hover {
+        background-color: var(--accent-primary, #6a2fc8);
+        color: #ffffff;
+    }
+}
+/* =========================================================
+   BOTÓN CERRAR EN MENSAJES FLASH -M.A.I.A
+   ========================================================= */
+.alerta {
+    position: relative;
+    padding-right: 42px;
+}
+.cerrar-alerta {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: inherit;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0.85;
+}
+.cerrar-alerta:hover {
+    opacity: 1;
+}
+/* =========================================================
+   MODAL DE CONFIRMACIÓN-M.A.I.A
+   ========================================================= */
+.modal-fondo {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.55);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+.modal-fondo.visible {
+    display: flex;
+}
+.modal-caja {
+    background-color: var(--bg-card, #ffffff);
+    color: var(--text-main, #1a1a1a);
+    border: 1px solid var(--border-color, #cccccc);
+    border-radius: 12px;
+    padding: 22px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+.modal-caja h3 {
+    margin-top: 0;
+    margin-bottom: 10px;
+    color: var(--text-main, #1a1a1a);
+}
+.modal-caja p {
+    text-align: left;
+    margin: 0;
+    color: var(--text-muted, #444444);
+    font-size: 15px;
+    line-height: 1.5;
+}
+.modal-botones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+}
+.boton-cancelar-modal,
+.boton-confirmar-modal {
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    border: none;
+}
+.boton-cancelar-modal {
+    background-color: var(--bg-muted, #e5e7eb);
+    color: var(--text-main, #1a1a1a);
+}
+.boton-cancelar-modal:hover {
+    filter: brightness(0.95);
+}
+.boton-confirmar-modal {
+    background-color: var(--danger-bg, #dc2626);
+    color: #ffffff;
+}
+.boton-confirmar-modal:hover {
+    filter: brightness(0.9);
+}

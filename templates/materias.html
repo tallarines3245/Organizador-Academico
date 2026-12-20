@@ -37,7 +37,7 @@
                                 <div class="acciones-materia">
                                     <a href="/materia/{{ materia.id }}" class="boton-ver">Ver actividades</a>
                                     <a href="/materia/{{ materia.id }}/agregar_actividad" class="boton-agregar">Agregar actividad</a>
-                                    <a href="/eliminar_materia/{{ materia.id }}" class="boton-eliminar"onclick="return confirm('¿Seguro que quieres eliminar esta materia y todas sus actividades?');">Eliminar materia</a>
+                                    <a href="/eliminar_materia/{{ materia.id }}" class="boton-eliminar" data-confirm="¿Seguro que quieres eliminar esta materia y todas sus actividades?"> Eliminar materia</a>
                                 </div>
                             </li>
                         {% endfor %}

@@ -139,7 +139,7 @@
             </div>
             <div class="acciones-horario">
                 <a href="/horario?editar=1" class="boton-primario" style="text-decoration: none; display: inline-block; margin-bottom: 10px;">Actualizar un dato</a>
-                <form action="/horario/borrar" method="POST" onsubmit="return confirm('¿Estás seguro de que quieres borrar TODO el horario de disponibilidad? Esta acción no se puede deshacer.');">
+                <form action="/horario/borrar" method="POST" data-confirm="¿Seguro que quieres borrar TODO el horario de disponibilidad? Esta acción no se puede deshacer.">
                     <button type="submit" class="boton-eliminar">Borrar datos</button>
                 </form>
             </div>
@@ -294,7 +294,7 @@
                 </table>
             </div>
                 <a href="/horario?editar_clases=1" class="boton-primario" style="text-decoration: none; display: inline-block; margin-bottom: 10px;">Actualizar un dato</a>
-                <form action="/horario-clases/borrar" method="POST" onsubmit="return confirm('¿Estás seguro de que quieres borrar TODO el horario de clases? Esta acción no se puede deshacer.');">
+                <form action="/horario-clases/borrar" method="POST" data-confirm="¿Seguro que quieres borrar TODO el horario de clases? Esta acción no se puede deshacer.">
                     <button type="submit" class="boton-eliminar">Borrar datos</button>
                 </form>
         {% endif %}

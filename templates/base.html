@@ -18,6 +18,16 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <link rel="stylesheet" href="/static/css/estilos.css">
     </head>
+    <div id="modal-confirmacion" class="modal-fondo" aria-hidden="true">
+        <div class="modal-caja">
+            <h3 id="modal-titulo">Confirmar acción</h3>
+            <p id="modal-mensaje">¿Seguro que quieres continuar?</p>
+            <div class="modal-botones">
+                <button type="button" class="boton-cancelar-modal" onclick="cerrarModalConfirmacion()">Cancelar</button>
+                <button type="button" class="boton-confirmar-modal" id="modal-btn-aceptar">Aceptar</button>
+            </div>
+        </div>
+    </div>
     <script>
         function aplicarTema(tema, nombre, color) {
             if (tema === 'original') {
@@ -54,18 +64,103 @@
             aplicarTema(guardado, info.nombre, info.color);
         });
     </script>
+    <script>
+        /* ---------- Menú móvil ---------- */
+        function toggleMenuNav() {
+            const lista = document.getElementById('nav-lista');
+            if (lista) lista.classList.toggle('abierto');
+        }
+
+        document.addEventListener('click', function (e) {
+            const nav = document.querySelector('.nav-principal');
+            const lista = document.getElementById('nav-lista');
+            if (nav && lista && !nav.contains(e.target)) {
+                lista.classList.remove('abierto');
+            }
+        });
+
+        /* ---------- Alertas flash ---------- */
+        function cerrarAlerta(btn) {
+            const alerta = btn.closest('.alerta');
+            if (!alerta) return;
+            alerta.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+            alerta.style.opacity = '0';
+            alerta.style.transform = 'translateY(-6px)';
+            setTimeout(() => alerta.remove(), 320);
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.alerta').forEach(function (alerta) {
+                setTimeout(function () {
+                    if (alerta && alerta.parentNode) {
+                        alerta.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+                        alerta.style.opacity = '0';
+                        alerta.style.transform = 'translateY(-6px)';
+                        setTimeout(() => alerta.remove(), 420);
+                    }
+                }, 6000);
+            });
+        });
+        let accionPendiente = null;
+        function abrirModalConfirmacion(mensaje, callback) {
+            const modal = document.getElementById('modal-confirmacion');
+            if (!modal) return;
+            document.getElementById('modal-mensaje').textContent = mensaje;
+            accionPendiente = callback;
+            modal.classList.add('visible');
+            modal.setAttribute('aria-hidden', 'false');
+        }
+        function cerrarModalConfirmacion() {
+            const modal = document.getElementById('modal-confirmacion');
+            if (!modal) return;
+            modal.classList.remove('visible');
+            modal.setAttribute('aria-hidden', 'true');
+            accionPendiente = null;
+        }
+        document.addEventListener('DOMContentLoaded', function () {
+            const btnAceptar = document.getElementById('modal-btn-aceptar');
+            if (btnAceptar) {
+                btnAceptar.addEventListener('click', function () {
+                    const cb = accionPendiente;
+                    cerrarModalConfirmacion();
+                    if (typeof cb === 'function') cb();
+                });
+            }
+            document.querySelectorAll('form[data-confirm]').forEach(function (form) {
+                form.addEventListener('submit', function (e) {
+                    if (form.dataset.confirmado === '1') return;
+                    e.preventDefault();
+                    abrirModalConfirmacion(form.dataset.confirm, function () {
+                        form.dataset.confirmado = '1';
+                        form.submit();
+                    });
+                });
+            });
+            document.querySelectorAll('a[data-confirm]').forEach(function (enlace) {
+                enlace.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    abrirModalConfirmacion(enlace.dataset.confirm, function () {
+                        window.location.href = enlace.href;
+                    });
+                });
+            });
+        });
+    </script>
     <body>   
         <header>
             <h1 class="primer_h1">Organizador Académico</h1>
-            <nav>   
-                <ul>
+            <nav class="nav-principal">
+                <button type="button" class="btn-nav-movil" onclick="toggleMenuNav()">
+                    Navegar entre funciones ▾
+                </button>
+                <ul class="nav-lista" id="nav-lista">
                     <li><a href="/">Inicio</a></li>
-                    <li><a href="/materias">Materias</a> </li> 
-                    <li><a href="/semana">Semana</a> </li> 
-                    <li><a href="/planificador">Planificador</a> </li> 
-                    <li><a href="/horario">Mi horario</a> </li> 
+                    <li><a href="/materias">Materias</a></li>
+                    <li><a href="/semana">Semana</a></li>
+                    <li><a href="/planificador">Planificador</a></li>
+                    <li><a href="/horario">Mi horario</a></li>
                 </ul>
-            </nav>        
+            </nav>
         </header>
             <!-- SELECTOR DE TEMA (debajo del header, a la derecha) -->
         <div class="barra-temas">
@@ -97,7 +192,8 @@
                     <div class="mensajes-flash">
                         {% for category, message in messages %}
                             <div class="alerta alerta-{{ category }}">
-                                {{ message }}
+                                <span>{{ message }}</span>
+                                <button type="button" class="cerrar-alerta" onclick="cerrarAlerta(this)">×</button>
                             </div>
                         {% endfor %}
                     </div>
