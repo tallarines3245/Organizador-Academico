@@ -1,11 +1,59 @@
 <!DOCTYPE html>
 <html lang="es">
     <head>
+        <script>
+            (function () {
+                try {
+                    var tema = localStorage.getItem('tema') || 'original';
+                    if (tema !== 'original') {
+                        document.documentElement.setAttribute('data-tema', tema);
+                    } else {
+                        document.documentElement.removeAttribute('data-tema');
+                    }
+                } catch (e) {}
+            })();
+        </script>
         <title>Organizador Académico</title>
         <meta charset='utf-8'>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <link rel="stylesheet" href="/static/css/estilos.css">
     </head>
+    <script>
+        function aplicarTema(tema, nombre, color) {
+            if (tema === 'original') {
+                document.documentElement.removeAttribute('data-tema');
+            } else {
+                document.documentElement.setAttribute('data-tema', tema);
+            }
+            document.getElementById('texto-tema').textContent = 'Tema: ' + nombre;
+            document.getElementById('punto-tema').style.backgroundColor = color;
+        }
+        function cambiarTema(tema, nombre, color) {
+            localStorage.setItem('tema', tema);
+            aplicarTema(tema, nombre, color);
+            document.getElementById('menu-tema').classList.remove('abierto');
+        }
+        function toggleMenuTema() {
+            document.getElementById('menu-tema').classList.toggle('abierto');
+        }
+        document.addEventListener('click', function(e) {
+            const selector = document.querySelector('.selector-tema');
+            if (selector && !selector.contains(e.target)) {
+                document.getElementById('menu-tema').classList.remove('abierto');
+            }
+        });
+        document.addEventListener('DOMContentLoaded', function() {
+            const temas = {
+                original: { nombre: 'Original', color: '#1a1a5e' },
+                violeta:  { nombre: 'Violeta',  color: '#6A2FC8' },
+                pizarra:  { nombre: 'Pizarra',  color: '#4D96A6' },
+                carmesi:  { nombre: 'Carmesí',  color: '#FFA586' }
+            };
+            const guardado = localStorage.getItem('tema') || 'original';
+            const info = temas[guardado] || temas.original;
+            aplicarTema(guardado, info.nombre, info.color);
+        });
+    </script>
     <body>   
         <header>
             <h1 class="primer_h1">Organizador Académico</h1>
@@ -19,6 +67,30 @@
                 </ul>
             </nav>        
         </header>
+            <!-- SELECTOR DE TEMA (debajo del header, a la derecha) -->
+        <div class="barra-temas">
+            <div class="selector-tema">
+                <button type="button" class="btn-tema" onclick="toggleMenuTema()">
+                    <span id="punto-tema" class="punto-tema"></span>
+                    <span id="texto-tema">Tema: Original</span>
+                    <span class="flecha-tema">▾</span>
+                </button>
+                <div id="menu-tema" class="menu-tema">
+                    <button type="button" class="opcion-tema" onclick="cambiarTema('original', 'Original', '#1a1a5e')">
+                        <span class="punto-tema" style="background-color:#1a1a5e;"></span> Original (Clásico)
+                    </button>
+                    <button type="button" class="opcion-tema" onclick="cambiarTema('violeta', 'Violeta', '#6A2FC8')">
+                        <span class="punto-tema" style="background-color:#6A2FC8;"></span> Violeta
+                    </button>
+                    <button type="button" class="opcion-tema" onclick="cambiarTema('pizarra', 'Pizarra', '#4D96A6')">
+                        <span class="punto-tema" style="background-color:#4D96A6;"></span> Pizarra
+                    </button>
+                    <button type="button" class="opcion-tema" onclick="cambiarTema('carmesi', 'Carmesí', '#FFA586')">
+                        <span class="punto-tema" style="background-color:#FFA586;"></span> Carmesí
+                    </button>
+                </div>
+            </div>
+        </div>
         <main>    
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% if messages %}

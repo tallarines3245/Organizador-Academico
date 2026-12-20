@@ -1127,3 +1127,447 @@ li{
         font-size: 20px;
     }
 }
+/* =========================================================
+   SELECTOR DE TEMA -M.A.I.A.
+   ========================================================= */
+.barra-temas {
+    display: flex;
+    justify-content: flex-end;
+    max-width: 1200px;
+    margin: 12px auto 0 auto;
+    padding: 0 20px;
+}
+.selector-tema {
+    position: relative;
+}
+.btn-tema {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border-color, #ccc);
+    background-color: var(--bg-card, #ffffff);
+    color: var(--text-main, #1a1a1a);
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+.punto-tema {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background-color: var(--accent-primary, #1a1a5e);
+    border: 1px solid var(--text-main, #1a1a1a);
+}
+.flecha-tema {
+    font-size: 12px;
+    opacity: 0.8;
+}
+.menu-tema {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    background-color: var(--bg-card, #ffffff);
+    border: 1px solid var(--border-color, #ccc);
+    border-radius: 10px;
+    padding: 6px;
+    min-width: 170px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    z-index: 100;
+}
+.menu-tema.abierto {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.opcion-tema {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-main, #1a1a1a);
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+.opcion-tema:hover {
+    background-color: var(--bg-muted, #f0f4f8);
+}
+/* =========================================================
+   VARIABLES DE COLOR POR TEMA
+   Solo se activan cuando <html data-tema="..."> no es "original"-M.A.I.A
+   ========================================================= */
+html[data-tema="violeta"] {
+    --bg-general: #0B0720;        
+    --bg-header: #25134D;        
+    --bg-card: #25134D;           
+    --bg-muted: #3b246e;           
+    --text-main: #F2E9FF;       
+    --text-muted: #D1B8FF;         
+    --border-color: #6A2FC8;     
+    --accent-primary: #6A2FC8;     
+    --accent-hover: #9D71E8;       
+    --accent-soft: #3d2670;       
+    --accent-text: #F2E9FF;        
+    --danger-bg: #B51A2B;         
+    --danger-hover: #8f1422;      
+    --success-bg: #166534;         
+    --success-hover: #14532d;     
+}
+html[data-tema="pizarra"] {
+    --bg-general: #06141B;
+    --bg-header: #11212D;
+    --bg-card: #11212D;
+    --bg-muted: #253745;
+    --text-main: #CCD0CF;
+    --text-muted: #9BA8AB;
+    --border-color: #4D96A6;
+    --accent-primary: #4D96A6;
+    --accent-hover: #6bb5c6;
+    --accent-soft: #253745;
+    --accent-text: #06141B;
+    --danger-bg: #B51A2B;
+    --danger-hover: #8f1422;
+    --success-bg: #166534;
+    --success-hover: #14532d;
+}
+html[data-tema="carmesi"] {
+    --bg-general: #161E2F;
+    --bg-header: #242F49;
+    --bg-card: #242F49;
+    --bg-muted: #384358;
+    --text-main: #F8FAFC;
+    --text-muted: #CBD5E1;
+    --border-color: #FFA586;
+    --accent-primary: #FFA586;
+    --accent-hover: #ffbca3;
+    --accent-soft: #541A2E;
+    --accent-text: #161E2F;
+    --danger-bg: #B51A2B;
+    --danger-hover: #8f1422;
+    --success-bg: #166534;
+    --success-hover: #14532d;
+}
+/* =========================================================
+   APLICACIÓN DE VARIABLES CUANDO HAY TEMA ACTIVO
+   Afecta: fondo, header, tarjetas, tablas, inputs,
+   botones, etiquetas, alertas y columnas fijas en móvil -M.A.I.A
+   ========================================================= */
+html[data-tema] body {
+    background-color: var(--bg-general);
+    color: var(--text-main);
+}
+html[data-tema] h1,
+html[data-tema] h2,
+html[data-tema] h3,
+html[data-tema] strong {
+    color: var(--text-main);
+}
+html[data-tema] p,
+html[data-tema] label,
+html[data-tema] .parrafo-seccion-texto,
+html[data-tema] .subtitulo-info {
+    color: var(--text-muted);
+}
+html[data-tema] header {
+    background-color: var(--bg-header);
+}
+html[data-tema] header h1,
+html[data-tema] .primer_h1,
+html[data-tema] nav a {
+    color: var(--text-main);
+}
+html[data-tema] nav a:hover {
+    color: var(--accent-hover);
+}
+html[data-tema] .contenedor-formulario,
+html[data-tema] .materia-item,
+html[data-tema] .seccion-texto,
+html[data-tema] .tarjeta-estadistica,
+html[data-tema] .tarjeta-prioritaria,
+html[data-tema] .contenedor-horario,
+html[data-tema] .contenedor-horario_clases,
+html[data-tema] .tarjeta-dia,
+html[data-tema] .tarjeta-materia-semana,
+html[data-tema] .tarjeta-detalle-actividad,
+html[data-tema] .aviso-inicial,
+html[data-tema] .actividad-item,
+html[data-tema] .navegacion-semana {
+    background-color: var(--bg-card);
+    color: var(--text-main);
+    border-color: var(--border-color);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+html[data-tema] .tabla-horario th,
+html[data-tema] .tabla-horario td,
+html[data-tema] .tabla-horario_clases th,
+html[data-tema] .tabla-horario_clases td {
+    border-color: var(--border-color);
+    color: var(--text-main);
+}
+html[data-tema] .tabla-horario tbody tr:nth-child(odd),
+html[data-tema] .tabla-horario_clases tbody tr:nth-child(odd) {
+    background-color: var(--bg-muted);
+}
+html[data-tema] .tabla-horario tbody tr:nth-child(even),
+html[data-tema] .tabla-horario_clases tbody tr:nth-child(even) {
+    background-color: var(--bg-card);
+}
+html[data-tema] .tabla-horario input,
+html[data-tema] .tabla-horario_clases input,
+html[data-tema] .campo-input,
+html[data-tema] .input-semana,
+html[data-tema] .acciones-actividad select {
+    background-color: var(--bg-muted);
+    color: var(--text-main);
+    border-color: var(--border-color);
+}
+html[data-tema] .tabla-horario input:focus,
+html[data-tema] .campo-input:focus,
+html[data-tema] .input-semana:focus {
+    border-color: var(--accent-primary);
+    background-color: var(--bg-card);
+}
+html[data-tema] .boton-primario,
+html[data-tema] .boton-guardar-semana,
+html[data-tema] .boton-completar,
+html[data-tema] .boton-ver-actividades,
+html[data-tema] .boton-agregar,
+html[data-tema] .boton-ver {
+    background-color: var(--accent-primary);
+    color: var(--accent-text);
+}
+html[data-tema] .boton-primario:hover,
+html[data-tema] .boton-guardar-semana:hover,
+html[data-tema] .boton-completar:hover,
+html[data-tema] .boton-ver-actividades:hover,
+html[data-tema] .boton-agregar:hover,
+html[data-tema] .boton-ver:hover {
+    background-color: var(--accent-hover);
+    color: var(--accent-text);
+}
+html[data-tema] .boton-navegacion,
+html[data-tema] .boton-mas-info,
+html[data-tema] .boton-volver {
+    background-color: var(--accent-soft);
+    color: var(--text-main);
+}
+html[data-tema] .boton-navegacion:hover,
+html[data-tema] .boton-mas-info:hover,
+html[data-tema] .boton-volver:hover {
+    background-color: var(--accent-hover);
+    color: var(--accent-text);
+}
+html[data-tema] .boton-eliminar,
+html[data-tema] .acciones-actividad button[type="submit"] {
+    background-color: var(--danger-bg);
+    color: #ffffff;
+}
+html[data-tema] .boton-eliminar:hover,
+html[data-tema] .acciones-actividad button[type="submit"]:hover {
+    background-color: var(--danger-hover);
+}
+html[data-tema] .detalle,
+html[data-tema] .texto-actividades,
+html[data-tema] .tiempo-restante,
+html[data-tema] .tiempo-tag,
+html[data-tema] .mensaje-libre,
+html[data-tema] .bloque-motivos,
+html[data-tema] .bloque-disponibilidad {
+    background-color: var(--bg-muted);
+    color: var(--text-main);
+}
+html[data-tema] .alerta-success {
+    background-color: var(--success-bg);
+    color: #ffffff;
+}
+html[data-tema] .alerta-error {
+    background-color: var(--danger-bg);
+    color: #ffffff;
+}
+@media (max-width: 768px) {
+    html[data-tema] .tabla-horario th:first-child,
+    html[data-tema] .tabla-horario td:first-child,
+    html[data-tema] .tabla-horario_clases th:first-child,
+    html[data-tema] .tabla-horario_clases td:first-child {
+        background-color: var(--bg-card);
+        color: var(--text-main);
+    }
+    html[data-tema] .tabla-horario tbody tr:nth-child(odd) td:first-child,
+    html[data-tema] .tabla-horario_clases tbody tr:nth-child(odd) td:first-child {
+        background-color: var(--bg-muted);
+    }
+    .barra-temas {
+        padding: 0 10px;
+        margin-top: 8px;
+    }
+}
+/* =========================================================
+   CORRECCIÓN DE CONTRASTE EN TEMAS OSCUROS
+   (Sobrescribe colores fijos del CSS original que quedaban
+   ilegibles: listas de inicio, tarjetas prioritarias, stats,
+   nombres de materias en Semana, materia-tag en Planificador,
+   cabeceras de actividades, etc.)-M.A.I.A
+   ========================================================= */
+html[data-tema="violeta"],
+html[data-tema="pizarra"],
+html[data-tema="carmesi"] {
+    --status-pendiente: #ff6b6b;   
+    --status-proceso: #fbbf24;    
+    --status-hecha: #4ade80;       
+    --status-total: #e2e8f0;       
+    --status-progreso: #c084fc;    
+}
+html[data-tema] .seccion-texto,
+html[data-tema] .seccion-texto p,
+html[data-tema] .seccion-texto li,
+html[data-tema] .seccion-texto ul,
+html[data-tema] .seccion-texto ol,
+html[data-tema] .lista-caracteristicas li,
+html[data-tema] .lista-motivos li {
+    color: var(--text-main);
+}
+html[data-tema] .lista-caracteristicas li strong,
+html[data-tema] .seccion-texto strong {
+    color: var(--accent-primary);
+}
+html[data-tema] .tarjeta-prioritaria strong {
+    color: var(--text-main);
+}
+html[data-tema] .tarjeta-prioritaria span {
+    background-color: var(--bg-muted);
+    color: var(--text-main);
+}
+html[data-tema] .tarjeta-estadistica h3 {
+    color: var(--text-muted);
+}
+html[data-tema] .tarjeta-estadistica.pendiente p {
+    color: var(--status-pendiente);
+}
+html[data-tema] .tarjeta-estadistica.proceso p {
+    color: var(--status-proceso);
+}
+html[data-tema] .tarjeta-estadistica.hecha p {
+    color: var(--status-hecha);
+}
+html[data-tema] .tarjeta-estadistica.total p {
+    color: var(--status-total);
+}
+html[data-tema] .tarjeta-estadistica.progreso p {
+    color: var(--status-progreso);
+}
+html[data-tema] .nombre-materia {
+    color: var(--text-main);
+}
+html[data-tema] .navegacion-semana h2 {
+    color: var(--text-main);
+}
+html[data-tema] .texto-actividades {
+    background-color: var(--bg-muted);
+    color: var(--text-main);
+}
+html[data-tema] .materia-tag {
+    color: var(--accent-primary) !important;
+}
+html[data-tema] .tarjeta-dia h3 {
+    color: var(--text-main);
+}
+html[data-tema] .cabecera-actividad {
+    color: var(--text-main);
+    border-bottom-color: var(--border-color);
+}
+html[data-tema] .acciones-actividad label {
+    color: var(--text-muted);
+}
+html[data-tema] .titulo-formulario {
+    color: var(--text-main);
+}
+html[data-tema] .titulo-formulario span {
+    border-bottom-color: var(--accent-primary);
+}
+html[data-tema] .boton-cancelar {
+    color: var(--text-muted);
+}
+html[data-tema] .prioridad-tag {
+    background-color: #fef3c7;
+    color: #78350f !important;
+}
+html[data-tema] .preguntas-tag {
+    background-color: #dbeafe;
+    color: #1e3a8a !important;
+}
+html[data-tema] .tiempo-tag {
+    background-color: #e5e7eb;
+    color: #1f2937 !important;
+}
+html[data-tema] .estado-tag {
+    background-color: #fde68a;
+    color: #78350f !important;
+}
+html[data-tema] .bloque-motivos,
+html[data-tema] .bloque-disponibilidad {
+    background-color: var(--bg-muted);
+    color: var(--text-main);
+}
+html[data-tema] .bloque-motivos h3,
+html[data-tema] .bloque-disponibilidad h3 {
+    color: var(--accent-primary);
+}
+html[data-tema] .aviso-inicial {
+    background-color: var(--bg-muted);
+    border-left-color: var(--accent-primary);
+    color: var(--text-main);
+}
+html[data-tema] .paso-card {
+    background-color: var(--bg-card);
+    border-color: var(--border-color);
+    color: var(--text-main);
+}
+html[data-tema] .paso-card strong {
+    color: var(--accent-primary);
+}
+html[data-tema] .paso-card span:last-child {
+    color: var(--text-muted);
+}
+html[data-tema] .mensaje-libre {
+    background-color: var(--bg-muted);
+    color: var(--text-muted);
+}
+/* =========================================================
+   PARCHE DE LEGIBILIDAD PARA PLANIFICADOR Y "MÁS INFO"
+   (Fuerza textos claros en temas oscuros donde quedaban
+   morados/grises oscuros)-M.A.I.A
+   ========================================================= */
+html[data-tema] .materia-tag {
+    color: var(--text-main) !important;
+    font-weight: bold;
+}
+html[data-tema] .bloque-motivos h3,
+html[data-tema] .bloque-disponibilidad h3 {
+    color: var(--text-main) !important;
+    font-weight: bold;
+}
+html[data-tema] .bloque-motivos,
+html[data-tema] .bloque-motivos li,
+html[data-tema] .lista-motivos li {
+    color: var(--text-main) !important;
+}
+html[data-tema] .bloque-disponibilidad,
+html[data-tema] .bloque-disponibilidad p {
+    color: var(--text-main) !important;
+}
+html[data-tema] .bloque-disponibilidad strong,
+html[data-tema] .bloque-motivos strong {
+    color: var(--text-main) !important;
+}
+html[data-tema] .cabecera-info .materia-tag {
+    color: var(--text-muted) !important;
+}
