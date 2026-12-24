@@ -1,11 +1,56 @@
 import os
 import sqlite3
+import re
 from sqlite3 import Error
 from functools import wraps
 from flask import Flask, render_template, request, redirect, url_for, flash, session
 from werkzeug.security import generate_password_hash, check_password_hash
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", os.urandom(32).hex())
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATABASE = os.environ.get("DATABASE_PATH", os.path.join(BASE_DIR, "database.db"))
+ESTADOS = ("Pendiente", "En proceso", "Hecha")
+PRIORIDADES = ("Alta", "Media", "Baja")
+COLOR_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
+def a_entero(texto, minimo=0, maximo=1000000):
+    texto = (texto or "").strip()
+    if not (texto.isascii() and texto.isdigit()):
+        return None
+    numero = int(texto)
+    return numero if minimo <= numero <= maximo else None
+def a_decimal(texto, minimo=0, maximo=1000):
+    try:
+        numero = float((texto or "").strip().replace(",", "."))
+    except ValueError:
+        return None
+    return numero if minimo <= numero <= maximo else None
+@app.errorhandler(OverflowError)
+def numero_demasiado_grande(error):
+    return render_template(
+        "error.html",
+        titulo="No encontrado",
+        mensaje="El recurso solicitado no existe o tiene un identificador inválido.",
+        volver_url="/",
+        volver_texto="← Ir al inicio"
+    ), 404
+@app.errorhandler(404)
+def no_encontrado(error):
+    return render_template(
+        "error.html",
+        titulo="Página no encontrada",
+        mensaje="La página que buscas no existe.",
+        volver_url="/",
+        volver_texto="← Ir al inicio"
+    ), 404
+@app.errorhandler(500)
+def error_interno(error):
+    return render_template(
+        "error.html",
+        titulo="Error interno",
+        mensaje="Algo salió mal. Intenta de nuevo en unos momentos.",
+        volver_url="/",
+        volver_texto="← Ir al inicio"
+    ), 500
 def login_required(f):
     @wraps(f)
     def wrapper(*args, **kwargs):
@@ -84,44 +129,52 @@ def logout():
 @app.route('/')
 @login_required
 def inicio():
+    uid = session['usuario_id']
     conexion = obtener_conexion()
     cursor = conexion.cursor()
-    cursor.execute("SELECT COUNT(*) FROM actividades WHERE estado = 'Pendiente'")
-    total_pendiente = cursor.fetchone()
-    t_pendientes = total_pendiente[0]
-    cursor.execute("SELECT COUNT(*) FROM actividades WHERE estado = 'En proceso'")
-    total_en_proceso = cursor.fetchone()
-    t_en_proceso = total_en_proceso[0]
-    cursor.execute("SELECT COUNT(*) FROM actividades WHERE estado = 'Hecha'")
-    total_hechas = cursor.fetchone()
-    t_hechas = total_hechas[0]
+    cursor.execute("SELECT COUNT(*) FROM actividades WHERE usuario_id = ? AND estado = 'Pendiente'", (uid,))
+    t_pendientes = cursor.fetchone()[0]
+    cursor.execute("SELECT COUNT(*) FROM actividades WHERE usuario_id = ? AND estado = 'En proceso'", (uid,))
+    t_en_proceso = cursor.fetchone()[0]
+    cursor.execute("SELECT COUNT(*) FROM actividades WHERE usuario_id = ? AND estado = 'Hecha'", (uid,))
+    t_hechas = cursor.fetchone()[0]
     total_general = t_pendientes + t_en_proceso + t_hechas
     if total_general > 0:
-        porcentage = (t_hechas/total_general) *100
-        porcentage = round(porcentage,1)
+        porcentage = round((t_hechas / total_general) * 100, 1)
     else:
         porcentage = 0
-    #--------------------------------------------------------------------------------------------}
     cursor.execute("""SELECT a.*, m.nombre as nombre_materia
         FROM actividades a
         JOIN materias m ON a.materia_id = m.id
-        WHERE a.prioridad = 'Alta'
+        WHERE a.usuario_id = ?
+        AND a.prioridad = 'Alta'
         AND a.estado IN ('Pendiente', 'En proceso')
-        ORDER BY 
-        CASE a.estado 
-            WHEN 'Pendiente' THEN 1 
-            WHEN 'En proceso' THEN 2 
+        ORDER BY
+        CASE a.estado
+            WHEN 'Pendiente' THEN 1
+            WHEN 'En proceso' THEN 2
         END
-        LIMIT 5""")
+        LIMIT 5""", (uid,))
     prioritarias = cursor.fetchall()
     cursor.close()
     conexion.close()
-    return render_template("inicio.html",pendientes=t_pendientes, proceso=t_en_proceso, hechas=t_hechas, total=total_general, progreso=porcentage, prioritarias=prioritarias)
+    return render_template(
+        "inicio.html",
+        pendientes=t_pendientes,
+        proceso=t_en_proceso,
+        hechas=t_hechas,
+        total=total_general,
+        progreso=porcentage,
+        prioritarias=prioritarias
+    )
 #---------------------materia--------------------------
 @app.route('/materias')
+@login_required
 def materias():
+    uid = session['usuario_id']
     conexion = obtener_conexion()
     cursor = conexion.cursor()
+
     cursor.execute("""
         SELECT m.*,
         COUNT(a.id) AS total_reales,
@@ -130,8 +183,9 @@ def materias():
         SUM(CASE WHEN a.estado = 'Pendiente' THEN 1 ELSE 0 END) AS pendientes
         FROM materias m
         LEFT JOIN actividades a ON a.materia_id = m.id
+        WHERE m.usuario_id = ?
         GROUP BY m.id
-    """)
+    """, (uid,))
     filas = cursor.fetchall()
     lista_materias = []
     for fila in filas:
@@ -140,16 +194,16 @@ def materias():
         en_proceso = fila["en_proceso"] or 0
         if total == 0:
             estado_texto = "Sin actividades"
-            estado_color = "#9ca3af" 
+            estado_color = "#9ca3af"
         elif hechas == total:
             estado_texto = "Completada"
-            estado_color = "#28a745"  
+            estado_color = "#28a745"
         elif hechas > 0 or en_proceso > 0:
             estado_texto = "En progreso"
-            estado_color = "#ffc107"  
+            estado_color = "#ffc107"
         else:
             estado_texto = "Pendiente"
-            estado_color = "#ff4d4d"  
+            estado_color = "#ff4d4d"
         lista_materias.append({
             "id": fila["id"],
             "nombre": fila["nombre"],
@@ -318,128 +372,179 @@ def detalle_recomendacion(actividad_id):
     return render_template("mas_info.html", actividad=actividad, dia=dia, disponibilidad=disponibilidad, bloques=bloques, motivos=motivos)
 #--------------------MATERIA------------------------
 @app.route('/agregar_materia', methods=['POST'])
+@login_required
 def agregar_materia():
+    uid = session['usuario_id']
     nombre = request.form.get("nombre", "").strip()
     color = request.form.get("color", "").strip()
-    actividades_texto = request.form.get("total_actividades", "").strip()
-    if len(nombre) < 4:
-        flash("El nombre de la materia debe contener mínimo 4 caracteres.", "error")
+    actividades_raw = request.form.get("total_actividades", "").strip()
+    if not (4 <= len(nombre) <= 100):
+        flash("El nombre de la materia debe tener entre 4 y 100 caracteres.", "error")
         return redirect(url_for('materias'))
-    if not color:
-        flash("Debes seleccionar una importancia/color.", "error")
+    if not COLOR_RE.match(color):
+        flash("Color de importancia inválido.", "error")
         return redirect(url_for('materias'))
-    try:
-        actividades = int(actividades_texto)
-        if actividades < 1 or actividades > 20:
-            raise ValueError
-    except ValueError:
-        flash("El número de actividades debe ser un número entre 1 y 20.", "error")
+    actividades = a_entero(actividades_raw, 1, 20)
+    if actividades is None:
+        flash("El número de actividades debe ser un entero entre 1 y 20.", "error")
         return redirect(url_for('materias'))
-    enviar = obtener_conexion()
-    cursor = enviar.cursor()
-    cursor.execute("INSERT INTO materias(nombre, color, total_actividades) VALUES(?,?,?)", (nombre, color, actividades))
-    enviar.commit()
-    cursor.close()
-    enviar.close()
-    flash("Materia agregada correctamente.", "success")
-    return redirect(url_for('materias'))
-@app.route('/eliminar_materia/<int:id>')
-def eliminar_materia(id):
     conexion = obtener_conexion()
     cursor = conexion.cursor()
-    cursor.execute("DELETE FROM circular_semana WHERE materia_id = ?", (id,))
-    cursor.execute("DELETE FROM actividades WHERE materia_id = ?", (id,))
-    cursor.execute("DELETE FROM materias WHERE id = ?", (id,))
+    cursor.execute(
+        "INSERT INTO materias (usuario_id, nombre, color, total_actividades) VALUES (?, ?, ?, ?)",
+        (uid, nombre, color, actividades)
+    )
+    conexion.commit()
+    cursor.close()
+    conexion.close()
+    flash("Materia agregada correctamente.", "success")
+    return redirect(url_for('materias'))
+@app.route('/eliminar_materia/<int:id>', methods=['POST'])
+@login_required
+def eliminar_materia(id):
+    uid = session['usuario_id']
+    conexion = obtener_conexion()
+    cursor = conexion.cursor()
+    cursor.execute("SELECT id FROM materias WHERE id = ? AND usuario_id = ?", (id, uid))
+    if cursor.fetchone() is None:
+        cursor.close()
+        conexion.close()
+        flash("Materia no encontrada.", "error")
+        return redirect(url_for('materias'))
+    cursor.execute("DELETE FROM circular_semana WHERE materia_id = ? AND usuario_id = ?", (id, uid))
+    cursor.execute("DELETE FROM actividades WHERE materia_id = ? AND usuario_id = ?", (id, uid))
+    cursor.execute("DELETE FROM materias WHERE id = ? AND usuario_id = ?", (id, uid))
     conexion.commit()
     cursor.close()
     conexion.close()
     flash("Materia eliminada correctamente.", "success")
     return redirect(url_for('materias'))
 @app.route('/materia/<int:id>')
+@login_required
 def detalle_materia(id):
+    uid = session['usuario_id']
     conexion = obtener_conexion()
     cursor = conexion.cursor()
-    cursor.execute("SELECT * FROM materias WHERE id = ?", (id,))
-    materia = cursor.fetchone() 
+    cursor.execute("SELECT * FROM materias WHERE id = ? AND usuario_id = ?", (id, uid))
+    materia = cursor.fetchone()
     if materia is None:
         cursor.close()
         conexion.close()
-        return "Materia no encontrada", 404
-    cursor.execute("SELECT * FROM actividades WHERE materia_id = ?", (id,))
+        return render_template(
+            "error.html",
+            titulo="Materia no encontrada",
+            mensaje="La materia que buscas no existe o no te pertenece.",
+            volver_url="/materias",
+            volver_texto="← Volver a mis materias"
+        ), 404
+    cursor.execute("SELECT * FROM actividades WHERE materia_id = ? AND usuario_id = ?", (id, uid))
     actividades = cursor.fetchall()
     cursor.close()
     conexion.close()
-    return render_template("detalle_materia.html", materia = materia, actividades = actividades)
+    return render_template("detalle_materia.html", materia=materia, actividades=actividades)
 @app.route('/materia/<int:id>/agregar_actividad', methods=['GET', 'POST'])
+@login_required
 def agregar_actividad(id):
-    if request.method == 'POST':
-        titulo = request.form["titulo"]
-        preguntas = request.form["preguntas"]
-        estado = request.form["estado"]
-        prioridad = request.form["prioridad"]
-        tiempo_estimado = request.form["tiempo_estimado"]
-        tiempo_real = request.form.get("tiempo_real")
-        conexion = obtener_conexion()
-        cursor = conexion.cursor()
-        cursor.execute("SELECT COUNT(*) FROM actividades WHERE materia_id = ?", (id,))
-        resultado1 = cursor.fetchone()
-        actuales = resultado1[0]
-        cursor.execute("SELECT total_actividades FROM materias WHERE id = ?", (id,))
-        resultado2 = cursor.fetchone()
-        if resultado2 is None:
-            cursor.close()
-            conexion.close()
-            return redirect(url_for('materias'))
-        limite = resultado2[0]
-        if actuales >= limite:
-            flash("Has alcanzado el límite de actividades para esta materia", "error")
-            cursor.close()
-            conexion.close()
-            return redirect(url_for('agregar_actividad', id=id))
-        else:
-            cursor.execute("SELECT MAX(numero) FROM actividades WHERE materia_id = ?", (id,))
-            resultado = cursor.fetchone()
-            if resultado[0] is None:
-                nuevo_numero = 1 
-            else:
-                nuevo_numero = resultado[0] + 1
-            cursor.execute("INSERT INTO actividades (materia_id, numero, titulo, estado, prioridad, tiempo_estimado, tiempo_real, preguntas) VALUES (?,?,?,?,?,?,?,?)", (id, nuevo_numero, titulo, estado, prioridad, tiempo_estimado, tiempo_real, preguntas))   
-            conexion.commit()
-            cursor.close()
-            conexion.close()
-            return redirect(url_for('detalle_materia', id=id))
-    else:
-        return render_template("agregar_actividad.html", materia_id=id)
-@app.route('/actividad/<int:id>/cambiar_estado', methods=['POST'])
-def cambiar_estado(id):
-    nuevo_estado = request.form["nuevo_estado"]
+    uid = session['usuario_id']
     conexion = obtener_conexion()
     cursor = conexion.cursor()
-    cursor.execute("SELECT materia_id FROM actividades WHERE id = ?", (id,))
+    cursor.execute("SELECT total_actividades FROM materias WHERE id = ? AND usuario_id = ?", (id, uid))
+    materia = cursor.fetchone()
+    if materia is None:
+        cursor.close()
+        conexion.close()
+        flash("Esa materia no existe.", "error")
+        return redirect(url_for('materias'))
+    if request.method == 'POST':
+        titulo = request.form.get("titulo", "").strip()
+        preguntas = a_entero(request.form.get("preguntas") or "0", 0, 1000)
+        estado = request.form.get("estado", "")
+        prioridad = request.form.get("prioridad", "")
+        tiempo_estimado = a_decimal(request.form.get("tiempo_estimado"), 1, 24)
+        tiempo_real_texto = request.form.get("tiempo_real", "").strip()
+        tiempo_real = a_decimal(tiempo_real_texto, 0, 24) if tiempo_real_texto else None
+        error = None
+        if not titulo or len(titulo) > 100:
+            error = "El título es obligatorio y debe tener máximo 100 caracteres."
+        elif preguntas is None:
+            error = "Las preguntas deben ser un número entre 0 y 1000."
+        elif estado not in ESTADOS or prioridad not in PRIORIDADES:
+            error = "Estado o prioridad inválidos."
+        elif tiempo_estimado is None:
+            error = "El tiempo estimado debe ser un número entre 1 y 24 horas."
+        elif tiempo_real_texto and tiempo_real is None:
+            error = "El tiempo real debe ser un número entre 0 y 24 horas."
+        if error:
+            cursor.close()
+            conexion.close()
+            flash(error, "error")
+            return redirect(url_for('agregar_actividad', id=id))
+        cursor.execute("SELECT COUNT(*) FROM actividades WHERE materia_id = ? AND usuario_id = ?", (id, uid))
+        actuales = cursor.fetchone()[0]
+        if actuales >= (materia[0] or 0):
+            cursor.close()
+            conexion.close()
+            flash("Has alcanzado el límite de actividades para esta materia.", "error")
+            return redirect(url_for('agregar_actividad', id=id))
+        cursor.execute("SELECT MAX(numero) FROM actividades WHERE materia_id = ? AND usuario_id = ?", (id, uid))
+        resultado = cursor.fetchone()
+        nuevo_numero = 1 if resultado[0] is None else resultado[0] + 1
+        cursor.execute(
+            "INSERT INTO actividades (usuario_id, materia_id, numero, titulo, estado, prioridad, tiempo_estimado, tiempo_real, preguntas) VALUES (?,?,?,?,?,?,?,?,?)",
+            (uid, id, nuevo_numero, titulo, estado, prioridad, tiempo_estimado, tiempo_real, preguntas)
+        )
+        conexion.commit()
+        cursor.close()
+        conexion.close()
+        flash("Actividad agregada correctamente.", "success")
+        return redirect(url_for('detalle_materia', id=id))
+    cursor.close()
+    conexion.close()
+    return render_template("agregar_actividad.html", materia_id=id)
+@app.route('/actividad/<int:id>/cambiar_estado', methods=['POST'])
+@login_required
+def cambiar_estado(id):
+    uid = session['usuario_id']
+    nuevo_estado = request.form.get("nuevo_estado", "")
+    if nuevo_estado not in ESTADOS:
+        flash("Estado inválido.", "error")
+        return redirect(url_for("materias"))
+    conexion = obtener_conexion()
+    cursor = conexion.cursor()
+    cursor.execute("SELECT materia_id FROM actividades WHERE id = ? AND usuario_id = ?", (id, uid))
     resultado = cursor.fetchone()
+    if resultado is None:
+        cursor.close()
+        conexion.close()
+        flash("La actividad ya no existe o fue eliminada.", "error")
+        return redirect(url_for("planificador"))
     id_materia = resultado[0]
-    cursor.execute("UPDATE actividades SET estado = ? WHERE id = ?", (nuevo_estado, id))
+    cursor.execute("UPDATE actividades SET estado = ? WHERE id = ? AND usuario_id = ?", (nuevo_estado, id, uid))
     conexion.commit()
     cursor.close()
     conexion.close()
     if request.form.get("volver") == "planificador":
         return redirect(url_for("planificador"))
     return redirect(url_for("detalle_materia", id=id_materia))
-@app.route('/actividad/<int:id>/eliminar', methods=['GET'])
+@app.route('/actividad/<int:id>/eliminar', methods=['POST'])
+@login_required
 def eliminar_actividad(id):
+    uid = session['usuario_id']
     conexion = obtener_conexion()
     cursor = conexion.cursor()
-    cursor.execute("SELECT materia_id FROM actividades WHERE id = ?", (id,))
+    cursor.execute("SELECT materia_id FROM actividades WHERE id = ? AND usuario_id = ?", (id, uid))
     resultado = cursor.fetchone()
     if resultado is None:
         cursor.close()
         conexion.close()
+        flash("La actividad ya no existe o fue eliminada.", "error")
         return redirect(url_for("materias"))
     id_materia = resultado[0]
-    cursor.execute("DELETE FROM actividades WHERE id = ?", (id,))
+    cursor.execute("DELETE FROM actividades WHERE id = ? AND usuario_id = ?", (id, uid))
     conexion.commit()
     cursor.close()
     conexion.close()
+    flash("Actividad eliminada.", "success")
     return redirect(url_for("detalle_materia", id=id_materia))
 #---------------------------------HORARIO------------------------------------------
 @app.route('/horario/guardar', methods=['POST'])
@@ -542,7 +647,7 @@ def borrar_horario_clases():
 #..................................................................................
 def obtener_conexion():
     try:
-        conexion = sqlite3.connect("database.db")
+        conexion = sqlite3.connect(DATABASE)
         conexion.row_factory = sqlite3.Row
         conexion.execute("PRAGMA foreign_keys = ON;") 
         return conexion
@@ -628,5 +733,6 @@ def crear_tabla():
 crear_tabla()
 
 if __name__ == '__main__':
-    port = int(os.environ.get('PORT', 5000))
-    app.run(host='0.0.0.0', port=port, debug=True)
+    crear_tabla()
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port, debug=os.environ.get("FLASK_DEBUG") == "1")

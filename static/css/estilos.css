@@ -1721,3 +1721,11 @@ html[data-tema] .cabecera-info .materia-tag {
 .boton-confirmar-modal:hover {
     filter: brightness(0.9);
 }
+button.boton-eliminar {
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+}
+.acciones-materia form {
+    display: contents;
+}
