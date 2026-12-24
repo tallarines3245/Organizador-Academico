@@ -218,69 +218,96 @@ def materias():
     return render_template("materias.html", materias=lista_materias)
 #----------------semana-------------------------
 @app.route('/semana')
+@login_required
 def semana():
+    uid = session['usuario_id']
     conexion = obtener_conexion()
     cursor = conexion.cursor()
-    cursor.execute("SELECT MAX(numero_semana) FROM circular_semana")
-    resultado = cursor.fetchone() 
-    if resultado[0] is None:
-        ultima_semana = 1
-    else:
-        ultima_semana = resultado[0]
+    cursor.execute("SELECT MAX(numero_semana) FROM circular_semana WHERE usuario_id = ?", (uid,))
+    resultado = cursor.fetchone()
+    ultima_semana = 1 if resultado[0] is None else resultado[0]
     semana_parametro = request.args.get('num')
-    if semana_parametro is None:
+    if semana_parametro is None or str(semana_parametro).strip() == "":
         semana_actual = ultima_semana
     else:
-        semana_actual = int(semana_parametro)
-    mostrar_anterior = True
-    if semana_actual <= 1:
-        mostrar_anterior = False
-    cursor.execute("SELECT * FROM materias")
+        semana_actual = a_entero(semana_parametro, 1, 9999) or ultima_semana
+    mostrar_anterior = semana_actual > 1
+    cursor.execute("SELECT * FROM materias WHERE usuario_id = ?", (uid,))
     lista_materias = cursor.fetchall()
-    cursor.execute("SELECT * FROM circular_semana WHERE numero_semana = ?", (semana_actual,))
+    cursor.execute(
+        "SELECT * FROM circular_semana WHERE numero_semana = ? AND usuario_id = ?",
+        (semana_actual, uid)
+    )
     circulares = cursor.fetchall()
     circular_dict = {}
     for fila in circulares:
         circular_dict[fila['materia_id']] = fila['numero_actividad']
     cursor.close()
     conexion.close()
-    return render_template("semana.html", semana_actual=semana_actual, mostrar_anterior=mostrar_anterior, lista_materias=lista_materias, circulares_dict=circular_dict)
+    return render_template(
+        "semana.html",
+        semana_actual=semana_actual,
+        mostrar_anterior=mostrar_anterior,
+        lista_materias=lista_materias,
+        circulares_dict=circular_dict
+    )
 @app.route('/semana/guardar', methods=['POST'])
+@login_required
 def guardar_semana():
-    numero_semana = request.form.get("numero_semana", "").strip()
-    materia_id = request.form.get("materia_id", "").strip()
+    uid = session['usuario_id']
+    numero_semana = a_entero(request.form.get("numero_semana"), 1, 9999)
+    materia_id = a_entero(request.form.get("materia_id"), 1, 2147483647)
     numero_actividad = request.form.get("numero_actividad", "").strip()
-    if not numero_semana.isdigit() or not materia_id.isdigit():
+    if numero_semana is None or materia_id is None:
         flash("Datos de semana o materia inválidos.", "error")
         return redirect(url_for('semana'))
     if not numero_actividad:
         flash("Debes ingresar al menos un número de actividad.", "error")
-        return redirect(url_for('semana', num=int(numero_semana)))
+        return redirect(url_for('semana', num=numero_semana))
+    if len(numero_actividad) > 100:
+        flash("El texto de actividades es demasiado largo.", "error")
+        return redirect(url_for('semana', num=numero_semana))
     conexion = obtener_conexion()
     cursor = conexion.cursor()
-    cursor.execute("SELECT id FROM circular_semana WHERE numero_semana = ? AND materia_id = ?",(int(numero_semana), int(materia_id)))
-    ya_existe = cursor.fetchone()
-    if ya_existe is None:
-        cursor.execute("INSERT INTO circular_semana (numero_semana, materia_id, numero_actividad) VALUES (?, ?, ?)",(int(numero_semana), int(materia_id), numero_actividad))
-        conexion.commit()
-        flash("Actividades registradas correctamente.", "success")
-    else:
+    cursor.execute("SELECT id FROM materias WHERE id = ? AND usuario_id = ?", (materia_id, uid))
+    if cursor.fetchone() is None:
+        cursor.close()
+        conexion.close()
+        flash("Esa materia no existe o no te pertenece.", "error")
+        return redirect(url_for('semana', num=numero_semana))
+    cursor.execute(
+        "SELECT id FROM circular_semana WHERE numero_semana = ? AND materia_id = ? AND usuario_id = ?",
+        (numero_semana, materia_id, uid)
+    )
+    if cursor.fetchone() is not None:
+        cursor.close()
+        conexion.close()
         flash("Esta materia ya tiene actividades registradas para esta semana.", "error")
+        return redirect(url_for('semana', num=numero_semana))
+    cursor.execute(
+        "INSERT INTO circular_semana (usuario_id, numero_semana, materia_id, numero_actividad) VALUES (?, ?, ?, ?)",
+        (uid, numero_semana, materia_id, numero_actividad)
+    )
+    conexion.commit()
     cursor.close()
     conexion.close()
-    return redirect(url_for('semana', num=int(numero_semana)))
+    flash("Actividades registradas correctamente.", "success")
+    return redirect(url_for('semana', num=numero_semana))
 #--------------planificador------------------------
 @app.route('/planificador')
+@login_required
 def planificador():
+    uid = session['usuario_id']
     conexion = obtener_conexion()
     cursor = conexion.cursor()
-    cursor.execute("SELECT dia, materia FROM horario_clases")
+    cursor.execute("SELECT dia, materia FROM horario_clases WHERE usuario_id = ?", (uid,))
     clases_guardadas = cursor.fetchall()
     cursor.execute("""
         SELECT a.*, m.nombre as nombre_materia
         FROM actividades a
         JOIN materias m ON a.materia_id = m.id
-        WHERE a.estado IN ('Pendiente', 'En proceso')
+        WHERE a.usuario_id = ? AND m.usuario_id = ?
+        AND a.estado IN ('Pendiente', 'En proceso')
         ORDER BY
             CASE a.estado
                 WHEN 'Pendiente' THEN 1
@@ -291,8 +318,8 @@ def planificador():
                 WHEN 'Media' THEN 2
                 WHEN 'Baja' THEN 3
             END ASC,
-            a.preguntas ASC
-    """)
+            COALESCE(a.preguntas, 0) ASC
+    """, (uid, uid))
     actividades_ordenadas = cursor.fetchall()
     cursor.close()
     conexion.close()
@@ -300,8 +327,7 @@ def planificador():
         if texto is None:
             return ""
         texto = str(texto).strip().lower()
-        reemplazos = {"á": "a", "é": "e", "í": "i", "ó": "o", "ú": "u"}
-        for a, b in reemplazos.items():
+        for a, b in {"á": "a", "é": "e", "í": "i", "ó": "o", "ú": "u"}.items():
             texto = texto.replace(a, b)
         return texto
     dias_semana = ["Lunes", "Martes", "Miercoles", "Jueves", "Viernes"]
@@ -315,50 +341,60 @@ def planificador():
     actividades_asignadas = set()
     for dia in dias_semana:
         recomendaciones[dia] = None
-        materias_del_dia = materias_por_dia[dia]
         for actividad in actividades_ordenadas:
             nombre_act = normalizar(actividad['nombre_materia'])
-            if nombre_act in materias_del_dia and actividad['id'] not in actividades_asignadas:
+            if nombre_act in materias_por_dia[dia] and actividad['id'] not in actividades_asignadas:
                 recomendaciones[dia] = actividad
                 actividades_asignadas.add(actividad['id'])
                 break
     return render_template("planificador.html", recomendaciones=recomendaciones)
 @app.route('/planificador/detalle/<int:actividad_id>')
+@login_required
 def detalle_recomendacion(actividad_id):
+    uid = session['usuario_id']
     dia = request.args.get('dia', '')
     conexion = obtener_conexion()
     cursor = conexion.cursor()
-    cursor.execute("""SELECT a.*, m.nombre AS nombre_materia 
-    FROM actividades a 
-    JOIN materias m ON a.materia_id = m.id
-    WHERE a.id = ?
-    """, (actividad_id,))
-    actividad = cursor.fetchone()
-    if actividad is None:
+    cursor.execute("""
+        SELECT a.*, m.nombre AS nombre_materia
+        FROM actividades a
+        JOIN materias m ON a.materia_id = m.id
+        WHERE a.id = ? AND a.usuario_id = ? AND m.usuario_id = ?
+    """, (actividad_id, uid, uid))
+    fila_act = cursor.fetchone()
+    if fila_act is None:
         cursor.close()
         conexion.close()
         flash("La actividad ya no existe o fue eliminada.", "error")
         return redirect(url_for('planificador'))
-    cursor.execute("SELECT * FROM horario WHERE dia = ?", (dia,))
-    disponibilidad = cursor.fetchone()
-    cursor.execute("SELECT bloque FROM horario_clases WHERE dia = ? AND materia = ? ORDER BY bloque",(dia, actividad["nombre_materia"]))
-    bloques = cursor.fetchall()
+    actividad = dict(fila_act)
+    if "preguntas" not in actividad and "cantidad_preguntas" in actividad:
+        actividad["preguntas"] = actividad["cantidad_preguntas"]
+    actividad["preguntas"] = actividad.get("preguntas") or 0
+    cursor.execute("SELECT * FROM horario WHERE dia = ? AND usuario_id = ?", (dia, uid))
+    fila_disp = cursor.fetchone()
+    disponibilidad = dict(fila_disp) if fila_disp else None
+    cursor.execute(
+        "SELECT bloque FROM horario_clases WHERE dia = ? AND materia = ? AND usuario_id = ? ORDER BY bloque",
+        (dia, actividad.get("nombre_materia"), uid)
+    )
+    bloques = [dict(b) for b in cursor.fetchall()]
     cursor.close()
     conexion.close()
     motivos = []
     if dia:
-        motivos.append(f"Tu horario de clases marca {actividad['nombre_materia']} el día {dia}.")
+        motivos.append(f"Tu horario de clases marca {actividad.get('nombre_materia')} el día {dia}.")
     if disponibilidad:
-        salida = disponibilidad["hora_salida"] or "sin registrar"
-        comp = disponibilidad["compromiso"] or "sin compromisos anotados"
-        libre = disponibilidad["tiempo_libre"]
+        salida = disponibilidad.get("hora_salida") or "sin registrar"
+        comp = disponibilidad.get("compromiso") or "sin compromisos anotados"
+        libre = disponibilidad.get("tiempo_libre")
         libre_txt = "no registrado" if libre in (None, "") else f"{libre} h"
         motivos.append(
             f"Ese día sales a las {salida}, tienes como compromiso: {comp}, y tu tiempo libre anotado es {libre_txt}."
         )
         try:
             libre_num = float(str(libre).lower().replace("horas", "").replace("hora", "").replace("h", "").strip())
-            est_num = float(actividad["tiempo_estimado"] or 0)
+            est_num = float(actividad.get("tiempo_estimado") or 0)
             if est_num > 0:
                 if libre_num >= est_num:
                     motivos.append(f"Tu tiempo libre ({libre_num:g} h) alcanza para completar esta actividad (estimada en {est_num:g} h).")
@@ -368,8 +404,19 @@ def detalle_recomendacion(actividad_id):
             pass
     else:
         motivos.append("Aún no has registrado tu horario de disponibilidad para este día.")
-    motivos.append(f"El sistema la eligió primero porque está en estado '{actividad['estado']}' "f"(las Pendientes van antes que las En proceso), tiene prioridad '{actividad['prioridad']}' "f"y tiene {actividad['preguntas'] or 0} preguntas.")
-    return render_template("mas_info.html", actividad=actividad, dia=dia, disponibilidad=disponibilidad, bloques=bloques, motivos=motivos)
+    motivos.append(
+        f"El sistema la eligió primero porque está en estado '{actividad.get('estado')}' "
+        f"(las Pendientes van antes que las En proceso), tiene prioridad '{actividad.get('prioridad')}' "
+        f"y tiene {actividad.get('preguntas', 0)} preguntas."
+    )
+    return render_template(
+        "mas_info.html",
+        actividad=actividad,
+        dia=dia,
+        disponibilidad=disponibilidad,
+        bloques=bloques,
+        motivos=motivos
+    )
 #--------------------MATERIA------------------------
 @app.route('/agregar_materia', methods=['POST'])
 @login_required
@@ -548,101 +595,127 @@ def eliminar_actividad(id):
     return redirect(url_for("detalle_materia", id=id_materia))
 #---------------------------------HORARIO------------------------------------------
 @app.route('/horario/guardar', methods=['POST'])
+@login_required
 def guardar_horario():
+    uid = session['usuario_id']
     conexion = obtener_conexion()
     cursor = conexion.cursor()
     dias = ["Lunes", "Martes", "Miercoles", "Jueves", "Viernes", "Sabado", "Domingo"]
     for dia in dias:
         prefijo = dia.lower()
-        hora_salida = request.form.get(prefijo + "_salida", "").strip()
-        el_compromiso = request.form.get(prefijo + "_compromiso", "").strip()
-        libre = request.form.get(prefijo + "_tiempo_libre", "").strip()
-        la_nota = request.form.get(prefijo + "_notas", "").strip()
-        cursor.execute("SELECT id FROM horario WHERE dia = ?", (dia,))
+        hora_salida = request.form.get(prefijo + "_salida", "").strip()[:10]
+        el_compromiso = request.form.get(prefijo + "_compromiso", "").strip()[:150]
+        libre_raw = request.form.get(prefijo + "_tiempo_libre", "").strip()
+        libre = a_entero(libre_raw, 0, 24) if libre_raw != "" else None
+        la_nota = request.form.get(prefijo + "_notas", "").strip()[:150]
+        cursor.execute(
+            "SELECT id FROM horario WHERE dia = ? AND usuario_id = ?",
+            (dia, uid)
+        )
         existe = cursor.fetchone()
         if existe is not None:
             cursor.execute(
-                "UPDATE horario SET hora_salida = ?, compromiso = ?, tiempo_libre = ?, notas = ? WHERE dia = ?",
-                (hora_salida, el_compromiso, libre, la_nota, dia)
+                "UPDATE horario SET hora_salida = ?, compromiso = ?, tiempo_libre = ?, notas = ? WHERE dia = ? AND usuario_id = ?",
+                (hora_salida, el_compromiso, libre, la_nota, dia, uid)
             )
         else:
             cursor.execute(
-                "INSERT INTO horario (dia, hora_salida, compromiso, tiempo_libre, notas) VALUES (?, ?, ?, ?, ?)",
-                (dia, hora_salida, el_compromiso, libre, la_nota)
+                "INSERT INTO horario (usuario_id, dia, hora_salida, compromiso, tiempo_libre, notas) VALUES (?, ?, ?, ?, ?, ?)",
+                (uid, dia, hora_salida, el_compromiso, libre, la_nota)
             )
     conexion.commit()
     cursor.close()
     conexion.close()
+    flash("Horario de disponibilidad guardado.", "success")
     return redirect(url_for('horario'))
 @app.route('/horario')
+@login_required
 def horario():
+    uid = session['usuario_id']
     conexion = obtener_conexion()
     cursor = conexion.cursor()
-    cursor.execute("SELECT * FROM horario")
+    cursor.execute("SELECT * FROM horario WHERE usuario_id = ?", (uid,))
     registros = cursor.fetchall()
     quiere_editar = request.args.get('editar')
-    if quiere_editar == "1" or len(registros) == 0: 
-        modo = "edicion"
-    else:
-        modo = "lectura"   
+    modo = "edicion" if (quiere_editar == "1" or len(registros) == 0) else "lectura"
     datos_horario = {}
     for fila in registros:
         datos_horario[fila['dia']] = fila
-    cursor.execute("SELECT dia, bloque, materia FROM horario_clases")
-    filas_clases = cursor.fetchall()   
+    cursor.execute("SELECT dia, bloque, materia FROM horario_clases WHERE usuario_id = ?", (uid,))
+    filas_clases = cursor.fetchall()
     quiere_editar_clases = request.args.get('editar_clases')
-    if quiere_editar_clases == "1" or len(filas_clases) == 0: 
-        modo_clases = "edicion"
-    else:
-        modo_clases = "lectura"      
+    modo_clases = "edicion" if (quiere_editar_clases == "1" or len(filas_clases) == 0) else "lectura"
     datos_clases = {}
     for fila in filas_clases:
         dia = fila["dia"]
         bloque = fila["bloque"]
         materia = fila["materia"]
         if dia not in datos_clases:
-            datos_clases[dia] = {}  
+            datos_clases[dia] = {}
         datos_clases[dia][bloque] = materia
     cursor.close()
     conexion.close()
-    return render_template("horario.html", modo=modo, datos=datos_horario, modo_clases=modo_clases, datos_clases=datos_clases)
+    return render_template(
+        "horario.html",
+        modo=modo,
+        datos=datos_horario,
+        modo_clases=modo_clases,
+        datos_clases=datos_clases
+    )
 @app.route('/horario/borrar', methods=['POST'])
+@login_required
 def borrar_horario():
+    uid = session['usuario_id']
     conexion = obtener_conexion()
     cursor = conexion.cursor()
-    cursor.execute("DELETE FROM horario") 
+    cursor.execute("DELETE FROM horario WHERE usuario_id = ?", (uid,))
     conexion.commit()
     cursor.close()
     conexion.close()
+    flash("Horario de disponibilidad borrado.", "success")
     return redirect(url_for('horario'))
 @app.route('/horario-clases/guardar', methods=['POST'])
+@login_required
 def guardar_horario_clases():
+    uid = session['usuario_id']
     conexion = obtener_conexion()
     cursor = conexion.cursor()
     dias = ["Lunes", "Martes", "Miercoles", "Jueves", "Viernes"]
     for dia in dias:
-        for bloque in range(1,8):
-            texto = str(bloque)
-            nombre_del_input = "materia_" + dia + "_" + texto
-            materia_valor = request.form.get(nombre_del_input)
-            cursor.execute("SELECT id FROM horario_clases WHERE dia = ? AND bloque = ?", (dia, bloque))
+        for bloque in range(1, 8):
+            nombre_del_input = "materia_" + dia + "_" + str(bloque)
+            materia_valor = request.form.get(nombre_del_input, "").strip()[:80]
+            cursor.execute(
+                "SELECT id FROM horario_clases WHERE dia = ? AND bloque = ? AND usuario_id = ?",
+                (dia, bloque, uid)
+            )
             existe = cursor.fetchone()
             if existe is not None:
-                cursor.execute("UPDATE horario_clases SET materia = ? WHERE dia = ? AND bloque = ?", (materia_valor, dia, bloque))
+                cursor.execute(
+                    "UPDATE horario_clases SET materia = ? WHERE dia = ? AND bloque = ? AND usuario_id = ?",
+                    (materia_valor, dia, bloque, uid)
+                )
             else:
-                cursor.execute("INSERT INTO horario_clases (dia, bloque, materia) VALUES (?, ?, ?)", (dia, bloque, materia_valor))
+                cursor.execute(
+                    "INSERT INTO horario_clases (usuario_id, dia, bloque, materia) VALUES (?, ?, ?, ?)",
+                    (uid, dia, bloque, materia_valor)
+                )
     conexion.commit()
     cursor.close()
     conexion.close()
+    flash("Horario de clases guardado.", "success")
     return redirect(url_for('horario'))
 @app.route('/horario-clases/borrar', methods=['POST'])
+@login_required
 def borrar_horario_clases():
+    uid = session['usuario_id']
     conexion = obtener_conexion()
     cursor = conexion.cursor()
-    cursor.execute("DELETE FROM horario_clases") 
+    cursor.execute("DELETE FROM horario_clases WHERE usuario_id = ?", (uid,))
     conexion.commit()
     cursor.close()
     conexion.close()
+    flash("Horario de clases borrado.", "success")
     return redirect(url_for('horario'))
 #..................................................................................
 def obtener_conexion():
