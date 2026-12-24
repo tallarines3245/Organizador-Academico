@@ -154,11 +154,17 @@
                     Navegar entre funciones ▾
                 </button>
                 <ul class="nav-lista" id="nav-lista">
-                    <li><a href="/">Inicio</a></li>
-                    <li><a href="/materias">Materias</a></li>
-                    <li><a href="/semana">Semana</a></li>
-                    <li><a href="/planificador">Planificador</a></li>
-                    <li><a href="/horario">Mi horario</a></li>
+                    {% if session.get('usuario_id') %}
+                        <li><a href="/">Inicio</a></li>
+                        <li><a href="/materias">Materias</a></li>
+                        <li><a href="/semana">Semana</a></li>
+                        <li><a href="/planificador">Planificador</a></li>
+                        <li><a href="/horario">Mi horario</a></li>
+                        <li><a href="/logout">Cerrar sesión ({{ session.get('usuario_nombre') }})</a></li>
+                    {% else %}
+                        <li><a href="/login">Iniciar sesión</a></li>
+                        <li><a href="/registro">Crear cuenta</a></li>
+                    {% endif %}
                 </ul>
             </nav>
         </header>

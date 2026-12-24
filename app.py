@@ -1,10 +1,88 @@
-from flask import Flask, render_template, request, redirect, url_for, flash
 import os
 import sqlite3
 from sqlite3 import Error
+from functools import wraps
+from flask import Flask, render_template, request, redirect, url_for, flash, session
+from werkzeug.security import generate_password_hash, check_password_hash
 app = Flask(__name__)
-app.secret_key = "un_mono_nado_en_un_cactus_por_su_celular"
+app.secret_key = os.environ.get("SECRET_KEY", os.urandom(32).hex())
+def login_required(f):
+    @wraps(f)
+    def wrapper(*args, **kwargs):
+        if not session.get("usuario_id"):
+            flash("Debes iniciar sesión para continuar.", "error")
+            return redirect(url_for("login", next=request.path))
+        return f(*args, **kwargs)
+    return wrapper
+@app.route('/registro', methods=['GET', 'POST'])
+def registro():
+    if session.get('usuario_id'):
+        return redirect(url_for('inicio'))
+    if request.method == 'POST':
+        usuario = request.form.get('usuario', '').strip()
+        password = request.form.get('password', '')
+        password2 = request.form.get('password2', '')
+        if not (3 <= len(usuario) <= 30) or not usuario.replace('_', '').isalnum():
+            flash('El usuario debe tener entre 3 y 30 caracteres (letras, números o guion bajo).', 'error')
+            return redirect(url_for('registro'))
+        if len(password) < 6:
+            flash('La contraseña debe tener al menos 6 caracteres.', 'error')
+            return redirect(url_for('registro'))
+        if password != password2:
+            flash('Las contraseñas no coinciden.', 'error')
+            return redirect(url_for('registro'))
+        conexion = obtener_conexion()
+        cursor = conexion.cursor()
+        cursor.execute('SELECT id FROM usuarios WHERE lower(usuario) = lower(?)', (usuario,))
+        if cursor.fetchone() is not None:
+            cursor.close()
+            conexion.close()
+            flash('Ese nombre de usuario ya está en uso.', 'error')
+            return redirect(url_for('registro'))
+        cursor.execute(
+            'INSERT INTO usuarios (usuario, password_hash) VALUES (?, ?)',
+            (usuario, generate_password_hash(password))
+        )
+        conexion.commit()
+        cursor.close()
+        conexion.close()
+        flash('Cuenta creada correctamente. Ahora puedes iniciar sesión.', 'success')
+        return redirect(url_for('login'))
+    return render_template('registro.html')
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    if session.get('usuario_id'):
+        return redirect(url_for('inicio'))
+    if request.method == 'POST':
+        usuario = request.form.get('usuario', '').strip()
+        password = request.form.get('password', '')
+        conexion = obtener_conexion()
+        cursor = conexion.cursor()
+        cursor.execute(
+            'SELECT id, usuario, password_hash FROM usuarios WHERE lower(usuario) = lower(?)',
+            (usuario,)
+        )
+        fila = cursor.fetchone()
+        cursor.close()
+        conexion.close()
+        if fila is None or not check_password_hash(fila['password_hash'], password):
+            flash('Usuario o contraseña incorrectos.', 'error')
+            return redirect(url_for('login'))
+        session['usuario_id'] = fila['id']
+        session['usuario_nombre'] = fila['usuario']
+        flash(f'Bienvenido, {fila["usuario"]}.', 'success')
+        next_url = request.args.get('next') or request.form.get('next')
+        if next_url and next_url.startswith('/') and not next_url.startswith('//'):
+            return redirect(next_url)
+        return redirect(url_for('inicio'))
+    return render_template('login.html')
+@app.route('/logout')
+def logout():
+    session.clear()
+    flash('Sesión cerrada.', 'success')
+    return redirect(url_for('login'))
 @app.route('/')
+@login_required
 def inicio():
     conexion = obtener_conexion()
     cursor = conexion.cursor()
@@ -476,11 +554,72 @@ def crear_tabla():
     if conexion:
         try:
             cursor = conexion.cursor()
-            cursor.execute("CREATE TABLE IF NOT EXISTS materias(id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL, color TEXT, total_actividades INTEGER)")
-            cursor.execute("CREATE TABLE IF NOT EXISTS actividades(id INTEGER PRIMARY KEY AUTOINCREMENT, materia_id INTEGER, numero INTEGER, titulo TEXT NOT NULL, estado TEXT, prioridad TEXT, tiempo_estimado REAL, tiempo_real INTEGER, preguntas INTEGER)")
-            cursor.execute("CREATE TABLE IF NOT EXISTS horario(id INTEGER PRIMARY KEY AUTOINCREMENT, dia TEXT, hora_salida TEXT, compromiso TEXT, tiempo_libre INTEGER, notas TEXT)")
-            cursor.execute("CREATE TABLE IF NOT EXISTS horario_clases(id INTEGER PRIMARY KEY AUTOINCREMENT, dia TEXT, bloque INTEGER, materia TEXT)")
-            cursor.execute("CREATE TABLE IF NOT EXISTS circular_semana(id INTEGER PRIMARY KEY AUTOINCREMENT, numero_semana INTEGER, materia_id INTEGER, numero_actividad TEXT, fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY (materia_id) REFERENCES materias(id))")
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS usuarios(
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    usuario TEXT UNIQUE NOT NULL,
+                    password_hash TEXT NOT NULL,
+                    fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                )
+            """)
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS materias(
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    usuario_id INTEGER,
+                    nombre TEXT NOT NULL,
+                    color TEXT,
+                    total_actividades INTEGER,
+                    FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+                )
+            """)
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS actividades(
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    usuario_id INTEGER,
+                    materia_id INTEGER,
+                    numero INTEGER,
+                    titulo TEXT NOT NULL,
+                    estado TEXT,
+                    prioridad TEXT,
+                    tiempo_estimado REAL,
+                    tiempo_real INTEGER,
+                    preguntas INTEGER,
+                    FOREIGN KEY (materia_id) REFERENCES materias(id)
+                )
+            """)
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS horario(
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    usuario_id INTEGER,
+                    dia TEXT,
+                    hora_salida TEXT,
+                    compromiso TEXT,
+                    tiempo_libre INTEGER,
+                    notas TEXT,
+                    FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+                )
+            """)
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS horario_clases(
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    usuario_id INTEGER,
+                    dia TEXT,
+                    bloque INTEGER,
+                    materia TEXT,
+                    FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+                )
+            """)
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS circular_semana(
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    usuario_id INTEGER,
+                    numero_semana INTEGER,
+                    materia_id INTEGER,
+                    numero_actividad TEXT,
+                    fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    FOREIGN KEY (materia_id) REFERENCES materias(id)
+                )
+            """)
             conexion.commit()
         except sqlite3.Error as e:
             print(f"error al crear la tabla: {e}")

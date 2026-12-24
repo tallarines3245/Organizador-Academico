@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block contenido %}
+    <div class="contenedor-formulario">
+        <h2 class="titulo-formulario"><span>Iniciar sesión</span></h2>
+        <form action="{{ url_for('login') }}" method="POST" class="formulario">
+            <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+            <input type="text" name="usuario" class="campo-input" placeholder="Usuario" required minlength="3" maxlength="30">
+            <input type="password" name="password" class="campo-input" placeholder="Contraseña" required minlength="6">
+            <button type="submit" class="boton-primario">Entrar</button>
+        </form>
+        <div class="contenedor-cancelar">
+            <a href="{{ url_for('registro') }}" class="boton-cancelar">¿No tienes cuenta? Crear una</a>
+        </div>
+    </div>
+{% endblock %}
